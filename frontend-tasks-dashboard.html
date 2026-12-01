@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>لوحة متابعة مهام الفرونت إند المتبقية</title>
+<style>
+:root {
+  --paper: #F5F1E8;
+  --card: #FFFCF5;
+  --ink: #1D2530;
+  --ink-2: #4A5361;
+  --muted: #747C8B;
+  --rule: #E2DBCB;
+  --rule-2: #EEE8D9;
+  --brass: #A9772B;
+  --brass-soft: #F3E7D0;
+  --brass-line: #E0C99A;
+  --done: #2F6B4F;
+  --done-soft: #E6F1EA;
+  --focus: #2B5C8A;
+  --shadow: 0 1px 0 rgba(29, 37, 48, .04), 0 8px 22px -16px rgba(29, 37, 48, .35);
+  --radius: 6px;
+  --t-contract: #3D5A80;
+  --t-verify: #2E7D6B;
+  --t-wire: #9A6B1F;
+  --t-complete: #6B4E8C;
+  --t-blocked: #A33B2E;
+  --serif: "Noto Naskh Arabic", "Traditional Arabic", "Times New Roman", serif;
+  --sans: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.75;
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+
+/* masthead */
+.masthead {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 16px 24px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--rule);
+}
+h1 {
+  font-family: var(--serif); font-size: 2rem; font-weight: 700;
+  line-height: 1.35; margin: 0;
+}
+.dek { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  font: inherit; font-size: .9rem; padding: 8px 14px;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--card); color: var(--ink); cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.btn:hover { border-color: #CFC6B0; background: #fff; }
+.btn-danger { color: var(--t-blocked); }
+.btn-ghost { background: transparent; white-space: nowrap; }
+.btn-ghost:hover { background: var(--paper); }
+
+/* overall progress */
+.overview {
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center;
+  margin: 24px 0; padding: 24px 28px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.pct {
+  font-family: var(--serif); font-size: 3.4rem; font-weight: 700;
+  line-height: 1; font-variant-numeric: lining-nums tabular-nums; direction: ltr;
+  text-align: start;
+}
+.meter {
+  height: 14px; margin: 14px 0 8px; border-radius: 999px;
+  background: var(--rule-2); overflow: hidden;
+}
+.meter-fill {
+  height: 100%; width: 0; background: var(--brass);
+  border-radius: 999px; transition: width .4s ease;
+}
+.formula { margin: 0; font-size: .85rem; color: var(--muted); }
+.figures {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0;
+}
+.figures > div { padding-inline-start: 14px; border-inline-start: 1px solid var(--rule-2); }
+.figures dt { color: var(--muted); font-size: .85rem; }
+.figures dd {
+  margin: 2px 0 0; font-size: 1.6rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* layout */
+.layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+
+/* people */
+.people {
+  position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto;
+  padding: 14px; background: var(--card); border: 1px solid var(--rule);
+  border-radius: 10px; box-shadow: var(--shadow);
+}
+.people h2 { font-size: .95rem; margin: 4px 6px 10px; color: var(--ink-2); font-weight: 600; }
+.people-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.person-btn {
+  display: block; width: 100%; text-align: start; font: inherit; color: inherit;
+  background: none; border: 1px solid transparent; border-radius: var(--radius);
+  padding: 9px 10px; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.person-btn:hover { background: var(--paper); }
+.person-btn[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass-line); }
+.p-top {
+  display: flex; justify-content: space-between; gap: 8px;
+  font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.p-title { font-size: .9rem; line-height: 1.55; margin: 2px 0 7px; }
+.p-all-title { font-weight: 600; font-size: .92rem; margin: 2px 0 7px; }
+.cells { display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 3px; }
+.cells > span { height: 6px; border-radius: 2px; background: var(--rule); }
+.cells > span.on { background: var(--done); }
+.bar { height: 6px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--brass); }
+
+/* toolbar */
+.toolbar { display: grid; grid-template-columns: 1fr 170px 180px; gap: 10px; }
+input[type="search"], select {
+  font: inherit; font-size: .92rem; min-width: 0; padding: 9px 12px;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--card); color: var(--ink);
+}
+.result-line { margin: 12px 2px; color: var(--muted); font-size: .88rem; }
+
+/* person panel */
+.person-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 18px 22px; margin-bottom: 22px; box-shadow: var(--shadow);
+}
+.pc-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.pc-no { margin: 0; font-size: .85rem; color: var(--muted); }
+.person-card h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; line-height: 1.5; }
+.pc-stat { font-size: .92rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.person-card details { margin-top: 12px; }
+.person-card summary { cursor: pointer; color: var(--brass); font-weight: 600; }
+
+/* groups & tasks */
+.group { margin-bottom: 24px; }
+.group-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--rule);
+}
+.group-head h3 { margin: 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.5; }
+.gcount { color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start;
+  padding: 12px 12px 12px 10px; border-bottom: 1px solid var(--rule-2);
+  border-inline-start: 3px solid transparent;
+  transition: background-color .15s;
+}
+.task:hover { background: #FBF8F0; }
+.task.is-done { border-inline-start-color: var(--done); }
+.task.is-done .task-desc { color: var(--muted); }
+.check { display: inline-flex; padding-top: 4px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--done); cursor: pointer; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .8rem; color: var(--muted); }
+.dist-id {
+  font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .8rem;
+  background: var(--paper); color: var(--ink-2); padding: 1px 7px; border-radius: 4px;
+  direction: ltr; unicode-bidi: isolate;
+}
+.done-tag {
+  font-size: .75rem; color: var(--done); background: var(--done-soft);
+  padding: 0 8px; border-radius: 999px;
+}
+.task-desc { margin: 4px 0 0; line-height: 1.9; }
+
+/* type pills: each class sets --c, the pill derives tints from it */
+.type-pill {
+  font-size: .78rem; line-height: 1.6; padding: 0 9px; border-radius: 999px;
+  color: var(--c, var(--ink-2));
+  background: color-mix(in srgb, var(--c, var(--ink-2)) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c, var(--ink-2)) 32%, transparent);
+}
+.t-contract { --c: var(--t-contract); }
+.t-verify { --c: var(--t-verify); }
+.t-wire { --c: var(--t-wire); }
+.t-complete { --c: var(--t-complete); }
+.t-blocked { --c: var(--t-blocked); }
+
+.empty {
+  padding: 32px 24px; text-align: center; color: var(--ink-2);
+  background: var(--card); border: 1px dashed var(--rule-2); border-radius: 10px;
+}
+.empty p { margin: 0 0 12px; }
+
+/* notes */
+.notes {
+  margin-top: 30px; padding: 6px 22px 16px; background: var(--card);
+  border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow);
+}
+.notes > summary { cursor: pointer; font-weight: 600; padding: 10px 0; color: var(--ink); }
+.notes h3 { font-family: var(--serif); font-size: 1.02rem; margin: 18px 0 6px; }
+.notes p, .notes li { font-size: .92rem; color: var(--ink-2); margin: 4px 0; }
+.notes ul, .notes ol { padding-inline-start: 22px; margin: 4px 0; }
+
+/* modal */
+.backdrop {
+  position: fixed; inset: 0; z-index: 50; padding: 20px;
+  background: rgba(29, 37, 48, .45);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal {
+  width: 100%; max-width: 760px; max-height: 88vh; overflow: auto;
+  padding: 24px 28px; background: var(--card); border-radius: 12px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .5); outline: none;
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--rule);
+}
+.modal-head h2 { margin: 0; font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; }
+.close {
+  font: inherit; font-size: 1.5rem; line-height: 1; padding: 2px 10px;
+  background: none; border: 1px solid transparent; border-radius: var(--radius);
+  color: var(--ink-2); cursor: pointer;
+}
+.close:hover { border-color: var(--rule); background: var(--paper); }
+.m-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; color: var(--muted); }
+.m-check {
+  display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 4px;
+  padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--radius);
+  cursor: pointer; font-weight: 600;
+}
+.m-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--done); }
+.dl { display: grid; gap: 16px; margin-top: 16px; }
+.dl h4 { margin: 0 0 4px; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.dl p { margin: 0; }
+.m-desc { font-size: 1rem; line-height: 1.95; color: var(--ink); }
+.srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.srclist code {
+  font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .8rem;
+  color: var(--ink-2); direction: ltr; unicode-bidi: isolate; word-break: break-all;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span {
+  font-size: .8rem; padding: 2px 9px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--rule-2); color: var(--ink-2);
+}
+.chips .ltr { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Consolas, monospace; }
+
+.notice {
+  margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius);
+  background: #FBEDEA; color: var(--t-blocked); font-size: .9rem;
+}
+
+/* responsive */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .people { position: static; max-height: 42vh; }
+  .overview { grid-template-columns: 1fr; }
+  .toolbar { grid-template-columns: 1fr 1fr; }
+  .toolbar input[type="search"] { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 20px 14px 48px; }
+  h1 { font-size: 1.55rem; }
+  .figures dd { font-size: 1.3rem; }
+  .task { grid-template-columns: auto 1fr; }
+  .task .btn-ghost { grid-column: 2; justify-self: start; }
+  .toolbar { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <h1>لوحة متابعة مهام الفرونت إند المتبقية</h1>
+      <p class="dek">مهام الأشخاص من 19 إلى 33 كما وردت في ملف المصدر بتاريخ 2026-11-21. حالة الإنجاز تُحفظ في هذا المتصفح، ولا تُعلَّم أي مهمة مكتملة تلقائياً.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="exportBtn">تصدير التقدم JSON</button>
+      <button type="button" class="btn btn-danger" id="resetBtn">إعادة ضبط</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden role="status"></div>
+
+  <section class="overview" aria-labelledby="overviewTitle">
+    <h2 id="overviewTitle" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">التقدم العام</h2>
+    <div>
+      <div class="pct" id="pct">0%</div>
+      <div class="meter" role="progressbar" aria-labelledby="overviewTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+        <span class="meter-fill" id="meterFill"></span>
+      </div>
+      <p class="formula">الإنجاز = المهام المكتملة ÷ إجمالي المهام × 100</p>
+    </div>
+    <dl class="figures">
+      <div><dt>إجمالي المهام</dt><dd id="totalCount">0</dd></div>
+      <div><dt>مكتملة</dt><dd id="doneCount">0</dd></div>
+      <div><dt>متبقية</dt><dd id="pendingCount">0</dd></div>
+    </dl>
+  </section>
+
+  <div class="layout">
+    <aside class="people" aria-label="الأشخاص">
+      <h2>الأشخاص</h2>
+      <ul class="people-list" id="peopleList"></ul>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="ابحث بالاسم أو الرقم أو المعرف أو الوصف أو النوع" aria-label="بحث في المهام">
+        <select id="statusFilter" aria-label="حالة المهمة">
+          <option value="all">كل المهام</option>
+          <option value="done">المكتملة</option>
+          <option value="pending">المتبقية</option>
+        </select>
+        <select id="typeFilter" aria-label="نوع المتبقي"></select>
+      </div>
+      <p class="result-line" id="resultLine" aria-live="polite"></p>
+
+      <div id="personPanel"></div>
+      <div id="taskList"></div>
+
+      <div id="emptyState" class="empty" hidden>
+        <p>لا توجد مهام تطابق البحث أو الفلاتر الحالية.</p>
+        <button type="button" class="btn" id="clearFilters">إعادة ضبط البحث والفلاتر</button>
+      </div>
+
+      <details class="notes">
+        <summary>ملاحظات المصدر العامة</summary>
+        <div id="notes"></div>
+      </details>
+    </main>
+  </div>
+</div>
+
+<div class="backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1" id="modalBox">
+    <div class="modal-head">
+      <h2 id="modalTitle">تفاصيل المهمة</h2>
+      <button type="button" class="close" id="mClose" aria-label="إغلاق النافذة">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- data (generated from the source file, not edited by hand) ---------- */
+  const DATA = {"people": [{"number": 19, "title": "الفرونت: بوابة العقود والسلامة والاختبارات", "scope": "نطاق التنفيذ الحالي: تصحيحات opening state/receipt وmovement/transfer وcounts وإيصالات القيود و14 فعل أصل وحفظ المحاولات موجودة؛ المطلوب المتبقي أدناه، لا إعادة نفس الإصلاحات.", "coordination": "ينسق مع الشخص 1 لاختبارات SQL ومع الشخص 9 لاعتماد التسوية/الخزينة؛ لا تفعيل زر قبل نشر عقد مؤهل.", "sources": [{"label": "src/shared/api/client.ts", "path": "finance_system_frontend/src/shared/api/client.ts"}, {"label": "src/shared/api/stored-attempt.ts", "path": "finance_system_frontend/src/shared/api/stored-attempt.ts"}, {"label": "src/modules/inventory/movements/service.ts", "path": "finance_system_frontend/src/modules/inventory/movements/service.ts"}, {"label": "src/modules/fixed-assets/services/assets.ts", "path": "finance_system_frontend/src/modules/fixed-assets/services/assets.ts"}, {"label": "docs/verification/2026-11-21-package0/results.json", "path": "finance_system_frontend/docs/verification/2026-11-21-package0/results.json"}], "originalTasks": ["#129 API-SPEC-U04", "#141 FEATURE-createJournal", "#142 WF-A04", "#187 API-SPEC-U13", "#206 WF-I04", "#207 FEATURE-approveStockCount", "#208 FEATURE-createStockCount", "#209 FEATURE-recordStockCount", "#210 WF-I05", "#211 FEATURE-createStockAdjustment", "#212 FEATURE-postStockAdjustment", "#358 READ-U19", "#545 E03", "#546 E04", "#547 E05", "#548 E06", "#549 E07", "#550 E08", "#551 E09", "#552 E10", "#553 E11", "#554 VERIFY-NFR-01", "#555 VERIFY-NFR-02", "#556 VERIFY-NFR-03", "#557 VERIFY-NFR-04", "#558 VERIFY-NFR-05", "#559 VERIFY-NFR-06", "#560 VERIFY-NFR-07", "#561 VERIFY-NFR-08", "#562 VERIFY-NFR-09", "#563 VERIFY-NFR-10", "#564 RELEASE-V1"], "countClaim": 10, "tasks": [{"personNo": 19, "taskNo": 1, "id": "FE-R001", "type": "عقد", "description": "مطابقة postStockAdjustment القديم مع مالك draft-only الحالي، وتصحيح المدخل والإيصال وحارس runtime قبل استعماله؛ لا تمرير assertion على الرد."}, {"personNo": 19, "taskNo": 2, "id": "FE-R002", "type": "عقد", "description": "تأهيل حراس قراءات الأصول والقوائم/التفاصيل/الفئات مع body/envelope/الهوية/النسخ والمقادير الفعلية؛ الأنواع العامة الحالية ليست تحقق runtime."}, {"personNo": 19, "taskNo": 3, "id": "FE-R003", "type": "عقد", "description": "إكمال جرد حراس API المتبقية خارج شريحة الإصلاح، خصوصاً قوائم/تفاصيل الحساب والتقويم والمراجع، ومعالجة الحقول الناقصة دون defaults مالية."}, {"personNo": 19, "taskNo": 4, "id": "FE-R004", "type": "تحقق", "description": "قبول UI الافتتاح/الحركة/الجرد/الأصول أمام الباك المعزول بعد بوابته، مع قراءة النتيجة والتغير والسحب والفشل الجزئي؛ mocks لا تثبت الأثر المالي."}, {"personNo": 19, "taskNo": 5, "id": "FE-R005", "type": "استكمال", "description": "إكمال مسار إظهار/استعادة العملية المجهولة عند انتهاء تبويب/جلسة أو تعذر storage؛ الحفظ الحالي مقيد بالتبويب وجلسة المصادقة وليس سجل عمليات عاماً."}, {"personNo": 19, "taskNo": 6, "id": "FE-R006", "type": "تحقق", "description": "تأهيل مفاتيح retry لجميع الأفعال الأخرى بنفس المحتوى والهوية/الفعل، ومنع إعادة مفتاح حمولة مختلفة أو تكرار طلب متداخل."}, {"personNo": 19, "taskNo": 7, "id": "FE-R007", "type": "تحقق", "description": "قبول النوافذ والحوارات/المفضلة/البحث بعد تغييرات WorkspaceDialog المتزامنة، مع RTL ولوحة المفاتيح وz-index وعزل الشركة دون إعادة تصميم."}, {"personNo": 19, "taskNo": 8, "id": "FE-R008", "type": "تحقق", "description": "إصلاح fixtures اختبار MasterDataDirectory التي تفتقد AuthProvider، ثم إثبات سلوك مركز التكلفة الحي بدلاً من مخزن محلي قديم."}, {"personNo": 19, "taskNo": 9, "id": "FE-R009", "type": "تحقق", "description": "مطابقة اختبار CreateItemPanel مع المنع الحقيقي لتفعيل tracking عند الإنشاء، وإضافة رفض تجاوز المنع؛ لا تعديل المنتج لتلبية توقع قديم."}, {"personNo": 19, "taskNo": 10, "id": "FE-R010", "type": "تحقق", "description": "تنفيذ بوابة TypeScript/ESLint/build والاختبارات المناسبة بعد الشرائح، وتسجيل الإخفاقات/حدود القبول ومزامنة خريطة التكامل دون نسبة إنجاز وهمية."}]}, {"number": 20, "title": "U01: إدارة الشركة والمنصة والفروع", "scope": "نطاق التنفيذ الحالي: الجلسات والدخول المشترك وonboarding وقائمة/تفاصيل الشركة ودليل الفرع موصولة؛ صفحات العضويات/جاهزية الخدمة لا تملك دورة إدارة كاملة.", "coordination": "الشخص 2 يوفر قراءات/كتابات الإدارة الناقصة؛ أي فعل منصة يبقى ضمن جلسة منصة مستقلة.", "sources": [{"label": "src/components/auth/PlatformWorkspace.tsx", "path": "finance_system_frontend/src/components/auth/PlatformWorkspace.tsx"}, {"label": "src/components/auth/CompanyOnboardingForm.tsx", "path": "finance_system_frontend/src/components/auth/CompanyOnboardingForm.tsx"}, {"label": "src/pages/Companies", "path": "finance_system_frontend/src/pages/Companies"}, {"label": "src/pages/Branches/branches", "path": "finance_system_frontend/src/pages/Branches/branches"}, {"label": "src/modules/company/platform", "path": "finance_system_frontend/src/modules/company/platform"}], "originalTasks": ["#26 R-U01", "#27 C10", "#28 API-SPEC-U01", "#29 DB-central-U01-CREATE", "#30 R-U02", "#31 C11", "#32 C13", "#33 C14", "#34 C15", "#35 C16", "#36 G01", "#37 WF-O01", "#38 WF-O02", "#55 G02", "#56 C55", "#57 C52", "#58 G07", "#60 C22", "#61 C53", "#62 READ-U01", "#68 FEATURE-activateCompany", "#69 FEATURE-changeBranchState", "#70 FEATURE-configureCompany", "#71 FEATURE-createBranch", "#72 FEATURE-createCompany", "#73 FEATURE-createConfigurationDraft", "#74 FEATURE-provisionCompany", "#75 FEATURE-publishConfiguration", "#76 FEATURE-suspendCompany", "#83 FEATURE-createMembershipInvitation", "#91 G10", "#92 QA-U01"], "countClaim": 10, "tasks": [{"personNo": 20, "taskNo": 1, "id": "FE-R011", "type": "ربط", "description": "استكمال تفاصيل الشركة القانونية والتسمية وتاريخها وصلاحيات تعديلها عبر المداخل الموجودة، مع تمييز read-only حيث لا يسمح العقد."}, {"personNo": 20, "taskNo": 2, "id": "FE-R012", "type": "استكمال", "description": "ربط تجهيز/استكمال/إعادة محاولة الشركة بعرض أسباب readiness وقراءة النتيجة، دون إعادة إنشاء رحلة onboarding الحالية."}, {"personNo": 20, "taskNo": 3, "id": "FE-R013", "type": "محجوب", "description": "ربط صفحة جاهزية الشركة بتاريخ التقارير والأسباب والاشتراك بعد نشر قراءة الشخص 2؛ لا نسب تجهيز أو خطط افتراضية."}, {"personNo": 20, "taskNo": 4, "id": "FE-R014", "type": "محجوب", "description": "ربط قائمة العضويات والبحث/التصفية والتفاصيل بقراءة مؤهلة، واستبدال unavailable بعد توفرها فقط."}, {"personNo": 20, "taskNo": 5, "id": "FE-R015", "type": "ربط", "description": "إكمال إنشاء/إسناد/تعليق/استعادة/جدولة العضوية مع اختيار عضو حقيقي ونسخة متوقعة وإيصال، وفق صلاحية القناة الفعلية."}, {"personNo": 20, "taskNo": 6, "id": "FE-R016", "type": "محجوب", "description": "إكمال واجهات الدعوات وقائمتها/حالتها/السحب/الانتهاء دون كشف الأسرار، بعد اكتمال دليلها لدى الشخص 2."}, {"personNo": 20, "taskNo": 7, "id": "FE-R017", "type": "محجوب", "description": "إكمال عرض/تجديد/تغيير الخطط والقدرات والاشتراكات وتاريخها عند توفر العقود؛ لا خلط الخطة بحالة الشركة."}, {"personNo": 20, "taskNo": 8, "id": "FE-R018", "type": "محجوب", "description": "ربط إنشاء/صيانة الفرع ونطاقه وتاريخه بعد إكمال المالك؛ لا إعادة بناء دليل الفروع المقروء حالياً."}, {"personNo": 20, "taskNo": 9, "id": "FE-R019", "type": "استكمال", "description": "إكمال واجهات تفعيل/تعليق الخدمة والعضوية من المداخل المؤهلة مع شروط الأثر ومصالحة الرد المتأخر؛ لا سلطة منصة لمالك الشركة."}, {"personNo": 20, "taskNo": 10, "id": "FE-R020", "type": "تحقق", "description": "قبول مستخدم مدير شركة جديدة مع defaults الآلية والقائمة/الفروع والصلاحيات المدعومة، وتجربة السحب وتبدل الشركة دون منح يدوية متكررة."}]}, {"number": 21, "title": "U02/U03: الصلاحيات والإعدادات والموافقات", "scope": "نطاق التنفيذ الحالي: قراءات الأدوار والنسخ والإسناد/تفاصيل التفويض/القرار والإعدادات والترقيم والمقارنة المقروءة موصولة؛ الكتابات ليست واجهة مكتملة.", "coordination": "يعتمد على الشخص 3 وعلى مصادر العضوية من2؛ حالة unavailable صحيحة حتى اكتمال العقود.", "sources": [{"label": "src/pages/Permissions/PermissionsWorkspace.tsx", "path": "finance_system_frontend/src/pages/Permissions/PermissionsWorkspace.tsx"}, {"label": "src/modules/authorization", "path": "finance_system_frontend/src/modules/authorization"}, {"label": "src/pages/Settings/SettingsWorkspace.tsx", "path": "finance_system_frontend/src/pages/Settings/SettingsWorkspace.tsx"}, {"label": "src/modules/configuration", "path": "finance_system_frontend/src/modules/configuration"}], "originalTasks": ["#39 API-SPEC-U02", "#40 C17", "#41 C18", "#42 C19", "#43 C20", "#44 C21", "#45 WF-O03", "#46 DB-central-U02-CREATE", "#47 DB-central-U02-FK", "#48 DB-central-U02-GUARDS", "#49 DB-tenant-U02-CREATE", "#50 G08", "#51 G09", "#52 WF-O04", "#53 R-TECH", "#54 C12", "#63 READ-U02", "#82 FEATURE-assignRole", "#83 FEATURE-createMembershipInvitation", "#84 FEATURE-createPermissionStatement", "#85 FEATURE-revokePermissionStatement", "#86 FEATURE-revokeRoleAssignment", "#87 G03", "#88 R-U03", "#89 API-SPEC-U03", "#90 C23", "#91 G10", "#92 QA-U01", "#93 REF-authorization_policy", "#94 REF-role", "#95 QA-U02", "#96 C24", "#97 FEATURE-createReferenceDraft", "#98 FEATURE-decideSourceApproval", "#99 FEATURE-publishReferenceDraft", "#100 FEATURE-readReferenceVersion", "#101 FEATURE-submitSourceApproval", "#102 C25", "#103 DB-tenant-U03-CREATE", "#104 READ-U03", "#105 REF-approval_policy", "#106 REF-document_type", "#107 REF-execution_profile", "#108 REF-numbering_series", "#288 DB-tenant-U03-FK", "#289 DB-tenant-U03-GUARDS", "#290 FEATURE-decideJournalApproval", "#291 FEATURE-submitJournal", "#292 QA-U03"], "countClaim": 10, "tasks": [{"personNo": 21, "taskNo": 1, "id": "FE-R021", "type": "ربط", "description": "إكمال إنشاء الدور ونشر نسخته/نسخه واختيار صلاحياته من الكتالوج المؤهل، مع preview/hash والتاريخ وعدم منح سلطة منصة."}, {"personNo": 21, "taskNo": 2, "id": "FE-R022", "type": "ربط", "description": "إكمال تعيين/سحب الدور بنطاق ومدة وعضوية ونسخة منشورة حقيقية؛ الإسنادات المقروءة الحالية تبقى أساس القائمة."}, {"personNo": 21, "taskNo": 3, "id": "FE-R023", "type": "محجوب", "description": "إكمال واجهة المنح والمنع وقراءة مصدر البيان وسحبه ونطاقه بعد توفير مصادر الاختيار/القائمة، دون بناء قائمة محلية."}, {"personNo": 21, "taskNo": 4, "id": "FE-R024", "type": "ربط", "description": "إكمال إنشاء/سحب/تضييق التفويض وحدود تبعيته ومجاله؛ لا عرض التفويض كمنحة غير مشروطة."}, {"personNo": 21, "taskNo": 5, "id": "FE-R025", "type": "ربط", "description": "إكمال التكليف والنقل والإلغاء والصلاحية الفعلية وتفسير القرار بتاريخ المصدر، دون استنتاج Allow من وجود تكليف."}, {"personNo": 21, "taskNo": 6, "id": "FE-R026", "type": "محجوب", "description": "إكمال محرر مسودة إعداد الشركة والتحقق/التقديم بعد قناة tenant المؤهلة؛ لا استعمال أمر إعداد منصة من شاشة شركة."}, {"personNo": 21, "taskNo": 7, "id": "FE-R027", "type": "محجوب", "description": "إكمال مقارنة/نشر الإعدادات وإظهار أثر النسخة والتعارض والتاريخ بعد العقد، مع الحفاظ على قراءات النسخ الحالية."}, {"personNo": 21, "taskNo": 8, "id": "FE-R028", "type": "ربط", "description": "إكمال إدارة سلاسل الترقيم وحجز/إبطال الرقم وتاريخه بنطاق الفرع وعقده؛ لا توليد رقم مالي نهائي في المتصفح."}, {"personNo": 21, "taskNo": 9, "id": "FE-R029", "type": "محجوب", "description": "إكمال قوائم طلبات/قرارات الموافقات وسياساتها وقرار المعتمد بعد نشر القوائم والتخويل، مع فصل pending عن final approval."}, {"personNo": 21, "taskNo": 10, "id": "FE-R030", "type": "تحقق", "description": "قبول U02/U03 من قرار خادم حي مع سحب وتبدل عضو/شركة/فرع، وحفظ هوية المحاولة والـcontent hash وعدم إتاحة أزرار بلا عقد."}]}, {"number": 22, "title": "U04/U05: صيانة المحاسبة ودورة الفترة والافتتاح", "scope": "نطاق التنفيذ الحالي: دفاتر/حسابات/قيود/مراكز وتقويم وتقارير وإرسال/عكس/تصحيح ودفعة افتتاح موصولة جزئياً؛ تاريخ المركز/الاستخدام وقراءات السنة أضيفت.", "coordination": "الشخص 4 للعقود المحاسبية الناقصة، الشخص 5 للتقويم/السنة/المساعدات، الشخص 3 لمراجع الموافقة.", "sources": [{"label": "src/modules/accounting/chart-of-accounts/services/chart-of-accounts.ts", "path": "finance_system_frontend/src/modules/accounting/chart-of-accounts/services/chart-of-accounts.ts"}, {"label": "src/modules/accounting/accounting-reads", "path": "finance_system_frontend/src/modules/accounting/accounting-reads"}, {"label": "src/modules/accounting/journal-detail", "path": "finance_system_frontend/src/modules/accounting/journal-detail"}, {"label": "src/pages/Accounting/JournalEntries/services/journal-mutations.ts", "path": "finance_system_frontend/src/pages/Accounting/JournalEntries/services/journal-mutations.ts"}, {"label": "src/pages/FiscalYears/FiscalYearsWorkspace.tsx", "path": "finance_system_frontend/src/pages/FiscalYears/FiscalYearsWorkspace.tsx"}], "originalTasks": ["#124 READ-U05", "#128 R-U04", "#129 API-SPEC-U04", "#130 C28", "#131 DB-tenant-U04-CREATE", "#132 DB-tenant-U04-FK", "#133 DB-tenant-U04-GUARDS", "#134 READ-U04", "#135 WF-A01", "#136 FEATURE-createAccount", "#137 WF-A02", "#138 FEATURE-changeAccountState", "#139 FEATURE-reviseAccount", "#140 WF-A03", "#141 FEATURE-createJournal", "#142 WF-A04", "#143 WF-A05", "#144 FEATURE-postJournal", "#145 WF-A06", "#146 FEATURE-reverseJournal", "#147 WF-A07", "#148 FEATURE-correctJournal", "#290 FEATURE-decideJournalApproval", "#291 FEATURE-submitJournal", "#474 WF-A09", "#475 WF-A10", "#476 WF-A11", "#493 DB-tenant-U05-FK", "#494 DB-tenant-U05-GUARDS", "#495 FEATURE-createPeriod", "#496 FEATURE-openPeriod", "#497 FEATURE-approveOpeningBatch", "#498 FEATURE-commitCloseRun", "#499 FEATURE-commitOpeningBatch", "#500 FEATURE-createCloseRun", "#501 FEATURE-createOpeningBatch", "#502 FEATURE-createReopenRequest", "#503 FEATURE-decideReopenRequest", "#504 FEATURE-validateOpeningBatch", "#505 QA-U05"], "countClaim": 10, "tasks": [{"personNo": 22, "taskNo": 1, "id": "FE-R031", "type": "ربط", "description": "ربط reviseAccount/deactivateAccount/reactivateAccount بأزرار صيانة الحساب مع النسخ والأسباب وتحديث قراءة الاستخدام؛ مجرد تعريف الخدمة ليس UI."}, {"personNo": 22, "taskNo": 2, "id": "FE-R032", "type": "ربط", "description": "ربط addAccountBranchScope باختيار فرع وحساب ونسخة ونفاذ حقيقيين، مع عرض التعارض وإعادة قراءة النطاق."}, {"personNo": 22, "taskNo": 3, "id": "FE-R033", "type": "محجوب", "description": "ربط تاريخ تعريف الحساب بعد توفير قراءة النسخ لدى الشخص 4؛ لا عرض تاريخ الاستخدام كبديل عن تاريخ التعريف."}, {"personNo": 22, "taskNo": 4, "id": "FE-R034", "type": "استكمال", "description": "إكمال مداخل تاريخ/كشف مركز التكلفة الحية والمنتقيات والأخطاء والنطاق، دون تكرار الخدمات المقروءة الحالية."}, {"personNo": 22, "taskNo": 5, "id": "FE-R035", "type": "ربط", "description": "إكمال تعديل مسودة القيد عبر updateJournalDraft بالمحتوى/النسخة الحالية، وإعادة عرض الإيصال والتوازن دون تعديل المرحل."}, {"personNo": 22, "taskNo": 6, "id": "FE-R036", "type": "ربط", "description": "إكمال واجهة قرار اعتماد القيد واختيار الطلب/الخطوة وبصمتها، وإظهار pending/approved/rejected من إيصال المالك."}, {"personNo": 22, "taskNo": 7, "id": "FE-R037", "type": "محجوب", "description": "ربط تعريف/تنفيذ الجدولة المحاسبية ونتائجها بعد اكتمال محركها؛ لا اعتبار تعريف schedule تنفيذ قيود."}, {"personNo": 22, "taskNo": 8, "id": "FE-R038", "type": "محجوب", "description": "توفير منتقي سياسة/نسخة التقويم وrowVersions والسنة/الفترة ثم ربط التعريف وبدء الإقفال وإعادة فتحه وفق العقد المؤهل."}, {"personNo": 22, "taskNo": 9, "id": "FE-R039", "type": "محجوب", "description": "إكمال إجراءات إقفال السنة وقيد النتيجة والتقييم وتاريخ النتائج فوق قراءات YearClosePanel الحالية، دون اعتبار report passed قيداً مرحلاً."}, {"personNo": 22, "taskNo": 10, "id": "FE-R040", "type": "استكمال", "description": "إكمال بنود/مصادر/مصالحة افتتاح المساعدات بعد عقود مالكيها؛ الحفاظ على دفعة الأستاذ المصححة وإثبات ربط القيد قبل ترحيله وتثبيت الدفعة بعده."}]}, {"number": 23, "title": "U07/U08: العملة والأطراف والائتمان", "scope": "نطاق التنفيذ الحالي: العملة والأسعار ولقطة FX المفردة وقراءات الطرف/الشروط والائتمان/الدفعات غير المطبقة متاحة؛ نشر/معاينة الاستحقاق ودورة التعرض أوسع.", "coordination": "الشخص 5 لـFX و6 للأطراف/due_rules، والشخص 12 للتخصيص والرد، مع صلاحيات مؤهلة دون grants يدوية.", "sources": [{"label": "src/pages/Currency/CurrencyWorkspace.tsx", "path": "finance_system_frontend/src/pages/Currency/CurrencyWorkspace.tsx"}, {"label": "src/modules/currency/currency-reads", "path": "finance_system_frontend/src/modules/currency/currency-reads"}, {"label": "src/modules/currency/exchange-rates", "path": "finance_system_frontend/src/modules/currency/exchange-rates"}, {"label": "src/modules/commercial/parties/PartyManager.tsx", "path": "finance_system_frontend/src/modules/commercial/parties/PartyManager.tsx"}, {"label": "src/modules/commercial/commercial-reads", "path": "finance_system_frontend/src/modules/commercial/commercial-reads"}], "originalTasks": ["#112 R-U07", "#113 API-SPEC-U07", "#114 C26", "#115 FEATURE-createCurrencyDefinition", "#116 FEATURE-createExchangeRate", "#117 C27", "#118 DB-central-U07-CREATE", "#119 DB-central-CORE-FK", "#120 DB-central-CORE-GUARDS", "#121 DB-central-U07-FK", "#122 DB-central-U07-GUARDS", "#123 DB-tenant-U07-CREATE", "#124 READ-U05", "#125 READ-U07", "#126 REF-numeric_precision", "#127 WF-A08", "#149 R-U08", "#150 API-SPEC-U08", "#151 C29", "#152 DB-tenant-U08-CREATE", "#153 DB-tenant-CORE-FK", "#154 DB-tenant-CORE-GUARDS", "#155 DB-tenant-U08-FK", "#156 DB-tenant-U08-GUARDS", "#157 READ-U08", "#158 REF-credit_policy", "#159 REF-party", "#160 REF-payment_terms", "#161 QA-U08", "#228 R-U16", "#229 API-SPEC-U16", "#230 C37", "#231 FEATURE-createRefund", "#232 FEATURE-reconcilePaymentAttempt", "#233 DB-tenant-U16-CREATE", "#234 DB-tenant-U07-FK", "#235 DB-tenant-U07-GUARDS", "#236 READ-U15", "#237 READ-U16", "#238 REF-payment_method", "#239 REF-treasury_account", "#240 WF-C01", "#241 WF-C02", "#242 WF-C03", "#243 WF-C04", "#244 WF-C05", "#245 WF-C06", "#246 WF-C07", "#477 WF-A12", "#478 FEATURE-createFxRevaluationRun", "#479 FEATURE-postFxRevaluationRun", "#480 QA-U07"], "countClaim": 10, "tasks": [{"personNo": 23, "taskNo": 1, "id": "FE-R041", "type": "محجوب", "description": "ربط عملة الأساس وسياسة الدقة للشركة/الدفتر وتاريخها بقراءة الإعداد المؤهلة، دون افتراض أن أول عملة بالقائمة هي الأساس."}, {"personNo": 23, "taskNo": 2, "id": "FE-R042", "type": "استكمال", "description": "إكمال التقاط/استعمال FX snapshot ومراجعها حيث العقد موجود، وإضافة قائمة/تاريخ اللقطات فقط بعد نشرها؛ القراءة المفردة الحالية لا تعاد."}, {"personNo": 23, "taskNo": 3, "id": "FE-R043", "type": "محجوب", "description": "ربط تشغيل/تفاصيل/ترحيل/عكس إعادة تقييم العملة ونتيجة قيدها بعد اكتمال الشخص 5، دون حساب مالي بـNumber."}, {"personNo": 23, "taskNo": 4, "id": "FE-R044", "type": "محجوب", "description": "ربط فروق العملة المحققة عند السداد/التخصيص وعكسها بعد أهلية المصدر؛ لا استخدام سعر شاشة اليوم لتاريخ قديم."}, {"personNo": 23, "taskNo": 5, "id": "FE-R045", "type": "استكمال", "description": "إكمال حقول الطرف والعلاقات المدعومة وتاريخها وتعديلها عبر PartyManager القائم؛ العنوان/التسجيل لا يفبركان من اسم العميل."}, {"personNo": 23, "taskNo": 6, "id": "FE-R046", "type": "ربط", "description": "إكمال نشر شروط الدفع وتاريخها بإصدارات ونفاذ ومعاينة الاستجابة المنشورة، بدلاً من JSON غير مؤهل أو منتقي فقط."}, {"personNo": 23, "taskNo": 7, "id": "FE-R047", "type": "محجوب", "description": "ربط معاينة استحقاق/أقساط شروط الدفع بعد due_rules evaluator وقارئه، مع إظهار أساس التاريخ من الخادم."}, {"personNo": 23, "taskNo": 8, "id": "FE-R048", "type": "محجوب", "description": "ربط التعرض الائتماني والحجوزات والتجاوزات وحدود الموافقة المؤهلة؛ قيمة credit policy وحدها ليست تعرضاً."}, {"personNo": 23, "taskNo": 9, "id": "FE-R049", "type": "استكمال", "description": "استبدال إدخال مراجع الطرف/السياسة/السند يدوياً بمنتقيات مؤهلة عند وجود المصدر، مع منع نسخ هوية من شركة أخرى."}, {"personNo": 23, "taskNo": 10, "id": "FE-R050", "type": "تحقق", "description": "قبول ربط FX/الأطراف مع تواريخ ونسخ ورفض صلاحية وعزل وإعادة؛ توثيق ما بقي محجوباً دون إعادة بناء الأدلة الحالية."}]}, {"number": 24, "title": "U09/U13: الأصناف والتتبع وعمليات المخزون", "scope": "نطاق التنفيذ الحالي: المواد والوحدات والمجموعات والباركود وlookup وسياسات/تاريخ التتبع والقراءات والأهلية والجرد المقروء موصولة جزئياً؛ خدمات الأثر بلا UI كامل.", "coordination": "ينتظر التتبع الفيزيائي/المستندات من الشخصين6 و7؛ تصحيح عقد التسوية من الشخص 19 قبل التفعيل.", "sources": [{"label": "src/pages/U09/U09Workspace.tsx", "path": "finance_system_frontend/src/pages/U09/U09Workspace.tsx"}, {"label": "src/pages/Inventory/InventoryWorkspace.tsx", "path": "finance_system_frontend/src/pages/Inventory/InventoryWorkspace.tsx"}, {"label": "src/modules/inventory/movements/service.ts", "path": "finance_system_frontend/src/modules/inventory/movements/service.ts"}, {"label": "src/modules/inventory/counts", "path": "finance_system_frontend/src/modules/inventory/counts"}, {"label": "src/modules/inventory/tracking", "path": "finance_system_frontend/src/modules/inventory/tracking"}, {"label": "src/modules/inventory/inventory-reads", "path": "finance_system_frontend/src/modules/inventory/inventory-reads"}], "originalTasks": ["#164 C30", "#165 DB-tenant-U09-CREATE", "#166 READ-U09", "#167 REF-barcode", "#168 REF-item", "#169 REF-item_group", "#170 REF-item_unit", "#171 REF-tracking_policy", "#172 REF-unit", "#184 R-U13", "#185 WF-O05", "#186 C31", "#187 API-SPEC-U13", "#188 C35", "#189 DB-tenant-U13-CREATE", "#190 DB-tenant-U09-FK", "#191 DB-tenant-U09-GUARDS", "#192 DB-tenant-O07-FK", "#193 DB-tenant-O07-GUARDS", "#194 DB-tenant-U13-FK", "#195 DB-tenant-U13-GUARDS", "#196 READ-U13", "#197 REF-warehouse", "#198 REF-warehouse_location", "#199 WF-I01", "#200 FEATURE-createStockIn", "#201 FEATURE-postStockIn", "#202 WF-I02", "#203 FEATURE-createStockOut", "#204 FEATURE-postStockOut", "#205 WF-I03", "#206 WF-I04", "#207 FEATURE-approveStockCount", "#208 FEATURE-createStockCount", "#209 FEATURE-recordStockCount", "#210 WF-I05", "#211 FEATURE-createStockAdjustment", "#212 FEATURE-postStockAdjustment", "#213 WF-I06", "#214 FEATURE-registerSerial", "#215 WF-I07", "#216 FEATURE-registerLot", "#217 WF-I08", "#218 FEATURE-changeStockQuarantine", "#219 FEATURE-evaluateStockEligibility", "#220 QA-U09", "#221 WF-I11", "#222 FEATURE-commitRecostRun", "#223 FEATURE-createValuationRun", "#404 FEATURE-createStockTransfer", "#405 FEATURE-dispatchStockTransfer", "#406 FEATURE-receiveStockTransfer", "#407 QA-U13"], "countClaim": 10, "tasks": [{"personNo": 24, "taskNo": 1, "id": "FE-R051", "type": "محجوب", "description": "ربط إنشاء service item ومراجعة الصنف وتحويلات وحداته المنشورة بعد API مالكه، مع إبقاء إنشاء المادة الحالي سليماً."}, {"personNo": 24, "taskNo": 2, "id": "FE-R052", "type": "استكمال", "description": "إكمال رحلة scanner من lookup الحالي إلى اختيار صنف/وحدة بتاريخ العمل، مع أخطاء المسح والتكرار دون أسعار أو كميات مستنتجة."}, {"personNo": 24, "taskNo": 3, "id": "FE-R053", "type": "محجوب", "description": "ربط تسجيل lot/serial واختيار الهوية على الحركة فقط بعد اكتمال slice/tracking/cost linkage؛ لا إزالة منع serial/batch/expiry عند الإنشاء."}, {"personNo": 24, "taskNo": 4, "id": "FE-R054", "type": "محجوب", "description": "ربط تقييم أهلية المخزون والحجر/الرفع وتاريخها بإيصال فعلي بعد بوابة مالكها؛ لا خلط تفاصيل الهوية بكمية/مكان المخزون."}, {"personNo": 24, "taskNo": 5, "id": "FE-R055", "type": "ربط", "description": "إكمال واجهة استلام/صرف المخزون على مستند مصدر ومراجع مؤهلة واستدعاء الخدمة المصححة وعرض سطور الإيصال/الكلفة حسب الإذن."}, {"personNo": 24, "taskNo": 6, "id": "FE-R056", "type": "ربط", "description": "إكمال واجهة التحويل الفوري بالعقد المستقل، ثم دورة الإرسال/الاستلام الجزئية عند نشرها؛ لا إرسال kind إلى TransferStockRequest."}, {"personNo": 24, "taskNo": 7, "id": "FE-R057", "type": "ربط", "description": "إكمال إنشاء/إغلاق جلسة الجرد والتقاط العد ومؤشرات نطاقه وسياسة stop/continue، مع عرض الأعداد المؤكدة من المصدر."}, {"personNo": 24, "taskNo": 8, "id": "FE-R058", "type": "ربط", "description": "إكمال إعادة العد والموافقة المستقلة وتسوية الفروق وقراءة النتيجة؛ إعادة استخدام CountReviewPanel وعدم اختلاق فرق محلي أو نجاح."}, {"personNo": 24, "taskNo": 9, "id": "FE-R059", "type": "محجوب", "description": "ربط draft-only تسوية المخزون واعتمادها/ترحيلها وإيصالاتها بعد التأهيل، وإبقاء أزرار المسار القديم معطلة حتى ذلك."}, {"personNo": 24, "taskNo": 10, "id": "FE-R060", "type": "محجوب", "description": "إكمال تقارير التقييم التاريخي/recost والتنبيهات ومصالحة الحركة عند وجود عقودها؛ الحفاظ على دفتر الصنف والتقييم الحالي والحجوزات الموصولين."}]}, {"number": 25, "title": "U14/U10/U20 الأساسي: التجميع والسعر والضريبة", "scope": "نطاق التنفيذ الحالي: قراءة أوامر التجميع/التفكيك وإدارة قوائم الأسعار والتسجيلات الضريبية موجودة؛ ليست دورة تنفيذ التجميع أو محرك ضريبة متكامل.", "coordination": "الشخص 8 للوصفات والتسعير، الشخص 9 للضريبة والسجل، والشخص 7 للمخزون.", "sources": [{"label": "src/pages/Assembly/AssemblyWorkspace.tsx", "path": "finance_system_frontend/src/pages/Assembly/AssemblyWorkspace.tsx"}, {"label": "src/modules/inventory/assembly-reads", "path": "finance_system_frontend/src/modules/inventory/assembly-reads"}, {"label": "src/modules/pricing/price-lists", "path": "finance_system_frontend/src/modules/pricing/price-lists"}, {"label": "src/modules/tax/registrations", "path": "finance_system_frontend/src/modules/tax/registrations"}, {"label": "src/pages/POS/POSWorkspace.tsx", "path": "finance_system_frontend/src/pages/POS/POSWorkspace.tsx"}], "originalTasks": ["#173 R-U10", "#174 API-SPEC-U10", "#175 C32", "#176 DB-tenant-U10-CREATE", "#177 READ-U10", "#178 REF-price_list", "#179 QA-U10", "#265 R-U14", "#266 API-SPEC-U14", "#267 C41", "#268 DB-tenant-U14-CREATE", "#269 DB-tenant-U14-FK", "#270 DB-tenant-U14-GUARDS", "#271 READ-U14", "#272 REF-assembly_recipe", "#273 WF-I09", "#274 FEATURE-createAssembly", "#275 FEATURE-executeAssembly", "#276 WF-I10", "#277 FEATURE-createDisassembly", "#278 FEATURE-executeDisassembly", "#279 QA-U14", "#298 R-U20", "#299 C33", "#387 API-SPEC-U20", "#388 C44", "#389 REF-tax_registration", "#390 REF-tax_treatment", "#391 WF-T01", "#392 C45", "#393 C56", "#394 DB-central-U20-CREATE", "#395 DB-central-U20-FK", "#396 DB-central-U20-GUARDS", "#397 DB-tenant-U20-CREATE", "#398 DB-tenant-TECH-FK", "#399 DB-tenant-TECH-GUARDS", "#400 DB-tenant-U10-FK", "#401 DB-tenant-U10-GUARDS", "#402 DB-tenant-U15-FK", "#403 DB-tenant-U15-GUARDS", "#404 FEATURE-createStockTransfer", "#405 FEATURE-dispatchStockTransfer", "#406 FEATURE-receiveStockTransfer", "#407 QA-U13", "#408 FEATURE-closeBankReconciliation", "#409 FEATURE-confirmBankDepositOrWithdrawal", "#410 FEATURE-createBankDepositOrWithdrawal", "#411 FEATURE-createBankFee", "#412 FEATURE-createMoneyTransfer", "#413 FEATURE-importBankStatement", "#414 FEATURE-matchBankStatement", "#415 FEATURE-postBankFee", "#416 FEATURE-receiveMoneyTransfer", "#417 FEATURE-sendMoneyTransfer", "#418 DB-tenant-U16-FK", "#419 DB-tenant-U16-GUARDS", "#420 FEATURE-allocatePayment", "#421 FEATURE-confirmMoneyDisbursement", "#422 FEATURE-confirmMoneyReceipt", "#423 FEATURE-createMoneyDisbursement", "#424 FEATURE-createMoneyReceipt", "#425 FEATURE-unallocatePayment", "#426 FEATURE-allocateSupplierPayment", "#427 FEATURE-allocateCustomerReceipt", "#428 FEATURE-completeCashSale", "#429 FEATURE-completeCreditSale", "#430 QA-U15", "#431 QA-U16", "#432 FEATURE-createAssetTransfer", "#433 FEATURE-receiveAssetTransfer", "#434 QA-U19", "#435 FEATURE-createPosCart", "#436 FEATURE-createPosReturn", "#437 FEATURE-payPosSale", "#438 QA-U11", "#439 QA-U18", "#440 DB-tenant-U20-FK", "#441 DB-tenant-U20-GUARDS", "#442 FEATURE-previewSourceTax", "#443 READ-U20", "#444 WF-T02", "#445 FEATURE-createManualTaxDocument", "#446 FEATURE-postManualTaxDocument"], "countClaim": 10, "tasks": [{"personNo": 25, "taskNo": 1, "id": "FE-R061", "type": "محجوب", "description": "ربط دليل/تفاصيل/نشر وصفة التجميع ونسخها ومكوناتها بعد API مؤهل، مع الحفاظ على قراءة الأوامر الحالية."}, {"personNo": 25, "taskNo": 2, "id": "FE-R062", "type": "محجوب", "description": "ربط إنشاء/مراجعة/اعتماد أمر التجميع من وصفة ونسخ معلومة، وإظهار قرار المراجع وإيصال كل فعل."}, {"personNo": 25, "taskNo": 3, "id": "FE-R063", "type": "محجوب", "description": "ربط تنفيذ التجميع والفاقد/الكلفة والنتائج ومصالحة الحركة والقيد بعد المصدر، دون عرض قراءة أمر كنجاح تنفيذ."}, {"personNo": 25, "taskNo": 4, "id": "FE-R064", "type": "محجوب", "description": "ربط إنشاء/اعتماد/تنفيذ التفكيك ومخرجاته وتوزيع الكلفة وتاريخه، مع إعادة استخدام شاشة الأوامر المقروءة الحالية."}, {"personNo": 25, "taskNo": 5, "id": "FE-R065", "type": "ربط", "description": "إكمال معاينة السعر الصافي بالعقود القائمة وعرض منشأ السياسة/النسخة/النافذة، دون اعتبار المعاينة اعتماد بيع."}, {"personNo": 25, "taskNo": 6, "id": "FE-R066", "type": "ربط", "description": "إكمال تسعير POS/التقاط الاقتباس المثبت داخل السلة الحالية، مع عرض تغير المحتوى الذي يبطل الاقتباس."}, {"personNo": 25, "taskNo": 7, "id": "FE-R067", "type": "محجوب", "description": "ربط الرسوم/الخصومات وحدودها وصلاحياتها وتاريخها بعد اكتمال المالك؛ لا إدخال نسبة محلية authoritative."}, {"personNo": 25, "taskNo": 8, "id": "FE-R068", "type": "محجوب", "description": "ربط نشر/تاريخ قواعد المعالجة/النسب الضريبية ومراجعها المؤهلة؛ التسجيل الضريبي الحالي يبقى على خدمته."}, {"personNo": 25, "taskNo": 9, "id": "FE-R069", "type": "محجوب", "description": "ربط حسابات الضريبة والمعاينة والـtax point من مصدر سطر/نسخة مؤهلة، مع الفصل الصريح بين صافي السعر والضريبة."}, {"personNo": 25, "taskNo": 10, "id": "FE-R070", "type": "تحقق", "description": "قبول السعر/التجميع/الضريبة مع نسخ قديمة/منتهية وسحب/عزل/تغير حمولة وإيصال، دون اختلاق rate أو حساب أو cost profile."}]}, {"number": 26, "title": "U12: واجهات دورة المشتريات", "scope": "نطاق التنفيذ الحالي: الواجهات ومراجع المورد/الصنف/الوحدة/المستودع/العملة موجودة؛ لا تعد منتقيات المراجع حفظاً أو ترحيلاً لوثيقة شراء.", "coordination": "أفعال مستندات الشراء محجوبة بالشخص 10؛ السعر/الضريبة والمخزون/الأستاذ والذمم من مالكيها.", "sources": [{"label": "src/pages/Purchases", "path": "finance_system_frontend/src/pages/Purchases"}, {"label": "docs/PURCHASING_API_INTEGRATION_MAP.md", "path": "finance_system_frontend/docs/PURCHASING_API_INTEGRATION_MAP.md"}, {"label": "docs/PURCHASING_IMPLEMENTATION_STATUS.md", "path": "finance_system_frontend/docs/PURCHASING_IMPLEMENTATION_STATUS.md"}, {"label": "src/modules/workflow-catalogs", "path": "finance_system_frontend/src/modules/workflow-catalogs"}], "originalTasks": ["#247 R-U12", "#248 API-SPEC-U12", "#249 DB-tenant-U12-CREATE", "#250 DB-tenant-U12-FK", "#251 DB-tenant-U12-GUARDS", "#252 WF-P04", "#300 C38", "#301 G05", "#302 READ-U12", "#303 WF-P01", "#304 FEATURE-createPurchaseInvoice", "#305 FEATURE-decidePurchaseInvoiceApproval", "#306 FEATURE-submitPurchaseInvoice", "#307 WF-P02", "#308 FEATURE-createGoodsReceipt", "#309 FEATURE-postGoodsReceipt", "#310 WF-P03", "#311 FEATURE-postPurchaseInvoice", "#312 WF-P05", "#313 FEATURE-createPurchaseReturn", "#314 FEATURE-dispatchPurchaseReturn", "#315 FEATURE-postPurchaseReturn", "#316 WF-P06", "#317 FEATURE-cancelPurchasingSource", "#318 WF-X05", "#319 FEATURE-approvePurchaseOrder", "#320 FEATURE-cancelPurchaseOrderRemainder", "#321 FEATURE-createPurchaseOrder", "#322 FEATURE-createPurchaseRequisition", "#323 QA-U12"], "countClaim": 10, "tasks": [{"personNo": 26, "taskNo": 1, "id": "FE-R071", "type": "محجوب", "description": "ربط قائمة/تفاصيل/إنشاء/مراجعة طلب الشراء بالشاشات الموجودة بعد نشر عقده، مع حفظ المسودة وقراءة نتيجتها."}, {"personNo": 26, "taskNo": 2, "id": "FE-R072", "type": "محجوب", "description": "ربط أمر الشراء وإصداراته واعتماده وتاريخ قراراته ومراجع المورد الحقيقية، دون إنشاء مخزن محلي للطلبات."}, {"personNo": 26, "taskNo": 3, "id": "FE-R073", "type": "محجوب", "description": "ربط إلغاء متبقي أمر الشراء بحسب حقوق المصدر والنسخة الحالية، وإبقاء الكميات المستلمة محفوظة."}, {"personNo": 26, "taskNo": 4, "id": "FE-R074", "type": "محجوب", "description": "ربط استلام البضائع الكامل/الجزئي والقبول/الحجر بمصدر الأمر/السطور والوحدات والمواقع المؤهلة."}, {"personNo": 26, "taskNo": 5, "id": "FE-R075", "type": "محجوب", "description": "ربط قائمة/تفاصيل/إنشاء فاتورة الشراء بأسطر وقيم منشورة، مع حارس runtime لكل envelope وتاريخ/نسخة."}, {"personNo": 26, "taskNo": 6, "id": "FE-R076", "type": "محجوب", "description": "ربط تعديل/نسخ/إرسال فاتورة الشراء وقرار الاعتماد المتخصص، وإظهار تغير النسخة وفصل المراجع."}, {"personNo": 26, "taskNo": 7, "id": "FE-R077", "type": "محجوب", "description": "ربط المطابقة الثلاثية وفروق الكمية/السعر والمصاريف والقرار المؤهل، دون tolerance أو نتيجة محلية مفترضة."}, {"personNo": 26, "taskNo": 8, "id": "FE-R078", "type": "محجوب", "description": "ربط ترحيل الفاتورة بعد أن ينتج مالكها المراجع المطلوبة، وعرض إيصالات المخزون/القيد/الذمة دون تكرار الاستلام."}, {"personNo": 26, "taskNo": 9, "id": "FE-R079", "type": "استكمال", "description": "ربط المرتجع الجزئي وصرفه/ترحيله والتصحيح والإلغاء بشاشة المصدر، وتوحيد مدخل دفع المورد مع التخصيص الحي."}, {"personNo": 26, "taskNo": 10, "id": "FE-R080", "type": "تحقق", "description": "قبول رحلة الشراء الجزئية والأخطاء/الإعادة/العزل وإعادة فتح الحوار دون فقد هوية unknown؛ لا تفعيل طباعة/تصدير بلا عقد."}]}, {"number": 27, "title": "U11: واجهات دورة المبيعات", "scope": "نطاق التنفيذ الحالي: قائمة/تفاصيل رؤوس الفواتير موصولة حديثاً ومحميّة؛ لا تعاد. composer ومنتقياته الحالية لا يحفظ مستند بيع أو ضريبة authoritative.", "coordination": "الشخص 11 يوفر دورة المصدر والأسطر؛ الشخص 8/9 للسعر والضريبة و12 للتحصيل.", "sources": [{"label": "src/pages/SalesManagement/SalesManagementPage.tsx", "path": "finance_system_frontend/src/pages/SalesManagement/SalesManagementPage.tsx"}, {"label": "src/pages/SalesInvoice/SalesInvoicePage.tsx", "path": "finance_system_frontend/src/pages/SalesInvoice/SalesInvoicePage.tsx"}, {"label": "src/modules/commercial/sales-invoices", "path": "finance_system_frontend/src/modules/commercial/sales-invoices"}, {"label": "docs/sales-management/README.md", "path": "finance_system_frontend/docs/sales-management/README.md"}], "originalTasks": ["#253 R-U11", "#254 API-SPEC-U11", "#255 DB-tenant-U11-CREATE", "#256 DB-tenant-U11-FK", "#257 DB-tenant-U11-GUARDS", "#258 WF-S04", "#259 WF-S05", "#324 C39", "#325 G04", "#326 READ-U11", "#327 WF-S01", "#328 FEATURE-createSalesInvoice", "#329 FEATURE-decideSalesInvoiceApproval", "#330 FEATURE-reviseSalesInvoice", "#331 FEATURE-submitSalesInvoice", "#332 WF-S02", "#333 FEATURE-postSalesInvoice", "#334 WF-S03", "#335 WF-S06", "#336 FEATURE-createSalesReturn", "#337 FEATURE-postSalesReturn", "#338 FEATURE-receiveSalesReturn", "#339 WF-S07", "#340 FEATURE-cancelSalesInvoice", "#341 WF-X04", "#342 FEATURE-acceptSalesQuote", "#343 FEATURE-approveSalesOrder", "#344 FEATURE-cancelSalesOrderRemainder", "#345 FEATURE-createSalesOrder", "#346 FEATURE-createSalesQuote", "#347 FEATURE-rejectSalesQuote", "#348 FEATURE-sendSalesQuote", "#438 QA-U11"], "countClaim": 10, "tasks": [{"personNo": 27, "taskNo": 1, "id": "FE-R081", "type": "محجوب", "description": "توسيع شاشة تفاصيل/قائمة الفاتورة الحالية بالسطور/القيم/التاريخ والفلترة المؤهلة بعد مصادرها، دون توليد رقم/ضريبة/مبلغ من الرأس."}, {"personNo": 27, "taskNo": 2, "id": "FE-R082", "type": "محجوب", "description": "ربط composer إنشاء فاتورة البيع بالحفظ الحقيقي والنسخ والسعر/الضريبة المثبتين، مع إبقاء التحضير المحلي واضحاً حتى ذلك."}, {"personNo": 27, "taskNo": 3, "id": "FE-R083", "type": "محجوب", "description": "ربط تعديل/نسخ/إرسال الفاتورة بالنسخة الحالية وبصمة المحتوى، وإعادة تحميل المسودة بدل تعديل مرحلة مرحّلة محلياً."}, {"personNo": 27, "taskNo": 4, "id": "FE-R084", "type": "محجوب", "description": "ربط طلب/قرار اعتماد الفاتورة وترحيلها وإيصالات الأثر بعد اكتمال مصدرها؛ لا استخدام ترحيل source موجود كـCRUD."}, {"personNo": 27, "taskNo": 5, "id": "FE-R085", "type": "محجوب", "description": "ربط عروض الأسعار: الإنشاء/التعديل/القائمة/التفاصيل والإرسال/القبول/الرفض وتاريخ النسخ عبر مداخل U11 المستقلة."}, {"personNo": 27, "taskNo": 6, "id": "FE-R086", "type": "محجوب", "description": "ربط أوامر البيع وقراراتها وقراءة المتبقي وإلغاء غير المنفذ، مع مصدر العرض ونسخ الحقوق المؤهلة."}, {"personNo": 27, "taskNo": 7, "id": "FE-R087", "type": "محجوب", "description": "ربط التسليم الجزئي ومصدر المخزون والمواقع/الهوية المتتبعة وإظهار الكميات المؤكدة من المالك."}, {"personNo": 27, "taskNo": 8, "id": "FE-R088", "type": "استكمال", "description": "ربط البيع النقدي/الآجل والتحصيل/التخصيص بالنوافذ الحية ومطالباتها المؤهلة؛ لا دمج approved/posted/collected في حالة واحدة."}, {"personNo": 27, "taskNo": 9, "id": "FE-R089", "type": "استكمال", "description": "ربط المرتجع الجزئي واستلامه/ترحيله والرد والتصحيح والإلغاء بالأصل مع قراءة نتائج كل فعل، دون محو الفاتورة السابقة."}, {"personNo": 27, "taskNo": 10, "id": "FE-R090", "type": "تحقق", "description": "قبول14 مدخلاً U11 مع حالات تحميل/فشل/فراغ/إعادة وصلاحيات وتغير شركة، والحفاظ على القوائم/البحث/النوافذ والتصميم."}]}, {"number": 28, "title": "U15/U16: النقد والبنوك والذمم", "scope": "نطاق التنفيذ الحالي: حسابات وسندات وقناة ترحيل وكشف/أعمار/تخصيص حية قائمة؛ بعض المداخل العامة بنكية/ذمم ما زالت هيكلية أو تقرأ CSV محلياً.", "coordination": "الشخص 12 ومخطط9 للبنك، والشخص 5 لفروق العملة؛ لا مالك سند أو تخصيص موازٍ.", "sources": [{"label": "src/modules/treasury", "path": "finance_system_frontend/src/modules/treasury"}, {"label": "src/modules/commercial/party-statements", "path": "finance_system_frontend/src/modules/commercial/party-statements"}, {"label": "src/modules/commercial/allocations", "path": "finance_system_frontend/src/modules/commercial/allocations"}, {"label": "src/pages/Receivables/ReceivablesWorkspace.tsx", "path": "finance_system_frontend/src/pages/Receivables/ReceivablesWorkspace.tsx"}, {"label": "src/pages/Receivables/ReceivablesWorkspace.tsx", "path": "finance_system_frontend/src/pages/Receivables/ReceivablesWorkspace.tsx"}], "originalTasks": ["#224 R-U15", "#225 API-SPEC-U15", "#226 C36", "#227 DB-tenant-U15-CREATE", "#228 R-U16", "#229 API-SPEC-U16", "#230 C37", "#231 FEATURE-createRefund", "#232 FEATURE-reconcilePaymentAttempt", "#233 DB-tenant-U16-CREATE", "#234 DB-tenant-U07-FK", "#235 DB-tenant-U07-GUARDS", "#236 READ-U15", "#237 READ-U16", "#238 REF-payment_method", "#239 REF-treasury_account", "#240 WF-C01", "#241 WF-C02", "#242 WF-C03", "#243 WF-C04", "#244 WF-C05", "#245 WF-C06", "#246 WF-C07", "#402 DB-tenant-U15-FK", "#403 DB-tenant-U15-GUARDS", "#408 FEATURE-closeBankReconciliation", "#409 FEATURE-confirmBankDepositOrWithdrawal", "#410 FEATURE-createBankDepositOrWithdrawal", "#411 FEATURE-createBankFee", "#412 FEATURE-createMoneyTransfer", "#413 FEATURE-importBankStatement", "#414 FEATURE-matchBankStatement", "#415 FEATURE-postBankFee", "#416 FEATURE-receiveMoneyTransfer", "#417 FEATURE-sendMoneyTransfer", "#418 DB-tenant-U16-FK", "#419 DB-tenant-U16-GUARDS", "#420 FEATURE-allocatePayment", "#421 FEATURE-confirmMoneyDisbursement", "#422 FEATURE-confirmMoneyReceipt", "#423 FEATURE-createMoneyDisbursement", "#424 FEATURE-createMoneyReceipt", "#425 FEATURE-unallocatePayment", "#426 FEATURE-allocateSupplierPayment", "#427 FEATURE-allocateCustomerReceipt", "#428 FEATURE-completeCashSale", "#429 FEATURE-completeCreditSale", "#430 QA-U15", "#431 QA-U16"], "countClaim": 10, "tasks": [{"personNo": 28, "taskNo": 1, "id": "FE-R091", "type": "ربط", "description": "ربط تعديل الحساب النقدي وربطه بالأستاذ وتفاصيله وتاريخه من العقود الحالية، مع نسخ وأسباب وإيصالات واضحة."}, {"personNo": 28, "taskNo": 2, "id": "FE-R092", "type": "استكمال", "description": "إكمال تفاصيل السند وحالته وقراءته/ترحيله وربط المداخل على خدمات vouchers/post-voucher القائمة دون استنتاج الرصيد."}, {"personNo": 28, "taskNo": 3, "id": "FE-R093", "type": "ربط", "description": "ربط قراءة bank-statement-imports المحفوظة ونتائج الأخطاء/المصدر بدل اعتبار CSV محلي استيراداً ناجحاً."}, {"personNo": 28, "taskNo": 4, "id": "FE-R094", "type": "محجوب", "description": "إكمال واجهة رفع/خريطة/تحقق/حفظ استيراد الكشف بعد عقد الشخص 12، وحفظ هوية الدفعة وإعادة نتيجتها."}, {"personNo": 28, "taskNo": 5, "id": "FE-R095", "type": "ربط", "description": "ربط قراءة المطابقة وmatch/unmatch الحاليين مع اختيار سطور مؤهلة وتعارض/تحديث، لا مطابقة محلية غير محفوظة."}, {"personNo": 28, "taskNo": 6, "id": "FE-R096", "type": "محجوب", "description": "ربط تشغيل/إغلاق المطابقة والفروق والرسوم وإيصالاتها بعد دورة المالك المؤهلة."}, {"personNo": 28, "taskNo": 7, "id": "FE-R097", "type": "محجوب", "description": "ربط التحويل النقدي والإيداع/السحب والرسوم والتأكيد/unknown والمصالحة عند اكتمال عقودها؛ كل مرحلة لها إيصال."}, {"personNo": 28, "taskNo": 8, "id": "FE-R098", "type": "استكمال", "description": "توحيد مداخل Receivables مع الكشف/الأعمار/غير المطبق والتخصيص الحية؛ لا إعادة بناء محرك أو عرض business_date كاستحقاق."}, {"personNo": 28, "taskNo": 9, "id": "FE-R099", "type": "محجوب", "description": "إكمال منتقيات المطالبات/الدفعات والأقساط والمقدمات والردود والتحصيل بعد مصادر المالك، مع مقدار متبقٍ من الخادم."}, {"personNo": 28, "taskNo": 10, "id": "FE-R100", "type": "تحقق", "description": "قبول النقد/البنك/التخصيص مع إعادة وفشل وسحب/عزل وإظهار فروق FX من المصدر، وعدم إعادة قبض أو صرف بعد ضياع الرد."}]}, {"number": 29, "title": "U18: POS من إدارة المحطة إلى التسوية", "scope": "نطاق التنفيذ الحالي: قراءات المحطات وتقارير الوردية/تفاصيلها/النقد/الأحداث موصولة. ظهرت أيضاً قراءة قائمة/تفاصيل الطلب ومحتوى السلة على U18-pos_sale ضمن تعديلات محلية متزامنة؛ تحتاج مراجعة قبول ولا تعاد. أزرار إدارة المحطة والوردية والبيع لا تنفذ دورة POS كاملة.", "coordination": "الشخص 13 لدورة POS، و9 لتأهيل tenders والضريبة؛ يستعمل السعر/المخزون/النقد/القيد من ملاكها.", "sources": [{"label": "src/pages/POS/POSWorkspace.tsx", "path": "finance_system_frontend/src/pages/POS/POSWorkspace.tsx"}, {"label": "src/modules/pos/pos-session-reads", "path": "finance_system_frontend/src/modules/pos/pos-session-reads"}, {"label": "src/modules/pos/pos-station-reads", "path": "finance_system_frontend/src/modules/pos/pos-station-reads"}, {"label": "src/modules/pos/pos-order-reads", "path": "finance_system_frontend/src/modules/pos/pos-order-reads"}, {"label": "src/pages/Dashboard/components/MainNavigation.tsx", "path": "finance_system_frontend/src/pages/Dashboard/components/MainNavigation.tsx"}], "originalTasks": ["#285 R-U18", "#286 API-SPEC-U18", "#287 DB-tenant-U18-CREATE", "#293 DB-tenant-U18-FK", "#294 DB-tenant-U18-GUARDS", "#295 WF-POS03", "#296 FEATURE-voidPosSale", "#375 C43", "#376 READ-U18", "#377 REF-pos_station", "#378 WF-POS01", "#379 FEATURE-openPosShift", "#380 WF-POS02", "#381 WF-POS04", "#382 WF-POS05", "#383 FEATURE-approveShiftClose", "#384 FEATURE-beginShiftClose", "#385 WF-POS06", "#386 FEATURE-postShiftDifference", "#435 FEATURE-createPosCart", "#436 FEATURE-createPosReturn", "#437 FEATURE-payPosSale", "#439 QA-U18"], "countClaim": 10, "tasks": [{"personNo": 29, "taskNo": 1, "id": "FE-R101", "type": "ربط", "description": "إكمال إنشاء/تعديل/تقاعد المحطة مع مراجع الفرع/المورد ونسخة الصف، مع الحفاظ على PosStationPanel المقروء."}, {"personNo": 29, "taskNo": 2, "id": "FE-R102", "type": "ربط", "description": "إكمال فتح الوردية واختيار المحطة والموارد/النقد المؤهلة وقراءة إيصال الفتح ومنع وردية متداخلة غير مسموحة."}, {"personNo": 29, "taskNo": 3, "id": "FE-R103", "type": "ربط", "description": "إكمال كتابة/تعديل طلب POS والسلة وإضافة الصنف/الوحدة من scanner وربط الطلب بالوردية الفعلية؛ الحفاظ على PosOrderPanel وقراءات الطلب/المحتوى الجديدة وعدم إعادة بنائها أو اعتبارها حفظاً."}, {"personNo": 29, "taskNo": 4, "id": "FE-R104", "type": "ربط", "description": "ربط اقتباس/التقاط السعر للسلة ومعاينة الضريبة المثبتة، وإبطال العرض عند تغير المحتوى وفق عقد الخادم."}, {"personNo": 29, "taskNo": 5, "id": "FE-R105", "type": "محجوب", "description": "ربط تأكيد البيع وحالات معالجته وإيصال آثاره بعد اكتمال الشخص 13؛ المعاينة والمسودة ليستا بيعاً."}, {"personNo": 29, "taskNo": 6, "id": "FE-R106", "type": "محجوب", "description": "ربط شاشة الدفع المتعدد وحالات الأجهزة والقبض/unknown وقراءة/مصالحة النتيجة قبل أي retry، دون Number مالي."}, {"personNo": 29, "taskNo": 7, "id": "FE-R107", "type": "محجوب", "description": "ربط إلغاء POS والمرتجع الجزئي ومصدر الرد النقدي/المخزون والضريبة بالأصل المؤكد، لا إنشاء عملية سالبة محلية."}, {"personNo": 29, "taskNo": 8, "id": "FE-R108", "type": "ربط", "description": "إكمال حركات نقد الوردية والعد والإغلاق الفعلي والفرق المؤكد من العقود الموجودة، مع مراجع وإيصالات/صلاحيات مؤهلة."}, {"personNo": 29, "taskNo": 9, "id": "FE-R109", "type": "محجوب", "description": "ربط مراجعة/اعتماد/ترحيل فرق الوردية وتسويتها وتقارير X/Z المؤهلة؛ الحفاظ على تقارير القراءة الحالية دون عدها تسوية."}, {"personNo": 29, "taskNo": 10, "id": "FE-R110", "type": "تحقق", "description": "قبول الانقطاع وفشل الطباعة/الجهاز وتبدل الوردية والمجهول وحفظ مفاتيح الإعادة؛ إعادة الطباعة لا تعيد بيعاً أو دفعاً."}]}, {"number": 30, "title": "U19 وبقية U20: الأصول والضريبة الإلكترونية", "scope": "نطاق التنفيذ الحالي: سجل الأصول وإجراءاته وحراس14 إيصال ومحاولاتها موجودة، والتسجيلات الضريبية موصولة؛ الشاشات العامة ليست بديلاً عن السجل الحي.", "coordination": "الشخص 14 لدورات الأصول والتسوية/الإلكترونية و9 للضريبة الأساسية و17 للمخرجات؛ لا اعتماد حكومي افتراضي.", "sources": [{"label": "src/modules/fixed-assets/FixedAssetsWindow.tsx", "path": "finance_system_frontend/src/modules/fixed-assets/FixedAssetsWindow.tsx"}, {"label": "src/modules/fixed-assets/services/asset-receipts.ts", "path": "finance_system_frontend/src/modules/fixed-assets/services/asset-receipts.ts"}, {"label": "src/pages/FixedAssets/FixedAssetsPage.tsx", "path": "finance_system_frontend/src/pages/FixedAssets/FixedAssetsPage.tsx"}, {"label": "src/modules/tax/registrations", "path": "finance_system_frontend/src/modules/tax/registrations"}], "originalTasks": ["#280 R-U19", "#281 API-SPEC-U19", "#282 DB-tenant-U19-CREATE", "#283 DB-tenant-U19-FK", "#284 DB-tenant-U19-GUARDS", "#357 C42", "#358 READ-U19", "#359 REF-asset_class", "#360 REF-asset_policy", "#361 WF-F01", "#362 FEATURE-createAssetAcquisition", "#363 WF-F02", "#364 FEATURE-capitalizeAsset", "#365 WF-F03", "#366 FEATURE-createDepreciationRun", "#367 FEATURE-postDepreciationRun", "#368 WF-F04", "#369 WF-F05", "#370 FEATURE-createAssetSale", "#371 FEATURE-postAssetSale", "#372 WF-F06", "#373 FEATURE-disposeAsset", "#374 FEATURE-stopAsset", "#432 FEATURE-createAssetTransfer", "#433 FEATURE-receiveAssetTransfer", "#434 QA-U19", "#447 WF-T03", "#448 FEATURE-approveTaxSettlement", "#449 FEATURE-createTaxSettlement", "#450 FEATURE-postTaxSettlement", "#451 WF-T04", "#452 FEATURE-createTaxRefundClaim", "#453 FEATURE-linkTaxRefundReceipt", "#454 FEATURE-recordTaxClaimSubmission", "#455 FEATURE-recordTaxRefundDecision", "#456 WF-X01", "#457 FEATURE-prepareElectronicInvoice", "#458 FEATURE-resolveElectronicInvoice", "#459 FEATURE-submitElectronicInvoice", "#460 QA-U20"], "countClaim": 10, "tasks": [{"personNo": 30, "taskNo": 1, "id": "FE-R111", "type": "استكمال", "description": "توحيد مداخل U19 العامة على سجل الأصول الحي وإجراءاته القائمة، مع حفظ معرفات النوافذ وقوائم البطاقات/الأدلة منفصلة."}, {"personNo": 30, "taskNo": 2, "id": "FE-R112", "type": "ربط", "description": "إكمال رحلة الاقتناء والشراء/الاستلام والرسملة/التفعيل ومراجعها وإيصالاتها على مالك المصدر دون إنشاء سجل ثانٍ."}, {"personNo": 30, "taskNo": 3, "id": "FE-R113", "type": "استكمال", "description": "إكمال قراءة تاريخ/تقارير الأصل وجدولة الإهلاك وقيم الدفتر بأرقام محفوظة؛ لا احتساب authoritative محلي أو استخدام تقدير اليوم للتاريخ."}, {"personNo": 30, "taskNo": 4, "id": "FE-R114", "type": "استكمال", "description": "استبدال إدخال نسخ الأصل/السياسة/المستند/الفترة/الحساب يدوياً بمنتقيات مؤهلة حيث توجد قنواتها، مع إظهار المنقوص بوضوح."}, {"personNo": 30, "taskNo": 5, "id": "FE-R115", "type": "تحقق", "description": "قبول الأفعال الحية للنقل/التكلفة/الإهلاك/البيع/الاستبعاد وعرض مسودة القيد مقابل إيصال الترحيل، مع استعادة محاولة غير محسومة."}, {"personNo": 30, "taskNo": 6, "id": "FE-R116", "type": "محجوب", "description": "ربط تسوية/إقرار الضريبة وقائمة/تفاصيل/اعتماد/ترحيل الفترة ومصالحتها بعد نشر عقود السجل والتسوية."}, {"personNo": 30, "taskNo": 7, "id": "FE-R117", "type": "محجوب", "description": "ربط مطالبة الاسترداد والتقديم/القرار/المقبوض المؤكد من الخزينة، مع الفصل بين كل حالة وتاريخها."}, {"personNo": 30, "taskNo": 8, "id": "FE-R118", "type": "محجوب", "description": "ربط إعداد المستند الإلكتروني والتوقيع/القالب والنسخة المثبتة وحالة جاهزيته، دون عرض PDF/QR كقبول رسمي."}, {"personNo": 30, "taskNo": 9, "id": "FE-R119", "type": "محجوب", "description": "ربط إرسال/قراءة/مصالحة قبول/رفض/unknown الإلكتروني وتاريخ المحاولات وأخطاء الموصل بعد نشر مالكه."}, {"personNo": 30, "taskNo": 10, "id": "FE-R120", "type": "تحقق", "description": "قبول UX للأصول والضريبة مع سحب وعزل وصلاحيات حقول وإعادة وتغير نسخة، وإظهار حدود التوطين المنشور وعدم اختراع قانون."}]}, {"number": 31, "title": "U06 والتقارير ولوحة التحكم وXCOMP", "scope": "نطاق التنفيذ الحالي: دورة الموازنة والانحراف والتقارير الدفترية الأساسية موصولة، وبيانات Dashboard الوهمية أزيلت؛ غياب KPI يعرض عدم التوفر.", "coordination": "الشخص 15 لمصادر القوائم/KPI/التعدد، و17 لتصدير/تنزيل مؤهل؛ لا استنتاج صفر بلا تقرير فعلي.", "sources": [{"label": "src/pages/FinancialReports/FinancialReportsWorkspace.tsx", "path": "finance_system_frontend/src/pages/FinancialReports/FinancialReportsWorkspace.tsx"}, {"label": "src/modules/budgeting", "path": "finance_system_frontend/src/modules/budgeting"}, {"label": "src/pages/Dashboard/DashboardPage.tsx", "path": "finance_system_frontend/src/pages/Dashboard/DashboardPage.tsx"}, {"label": "src/pages/Dashboard/components", "path": "finance_system_frontend/src/pages/Dashboard/components"}], "originalTasks": ["#461 R-U06", "#462 API-SPEC-U06", "#463 C46", "#464 C47", "#465 DB-central-U06-CREATE", "#466 DB-central-U06-FK", "#467 DB-central-U06-GUARDS", "#468 DB-tenant-U06-CREATE", "#469 DB-tenant-U06-FK", "#470 DB-tenant-U06-GUARDS", "#471 READ-U06", "#472 REF-cash_flow_mapping", "#473 REF-financial_statement", "#481 WF-A13", "#482 FEATURE-createBudget", "#483 FEATURE-decideBudgetApproval", "#484 FEATURE-submitBudget", "#485 WF-A14", "#486 FEATURE-createFinancialReport", "#487 FEATURE-exportFinancialReport", "#536 R-XCOMP", "#537 API-SPEC-XCOMP", "#538 C51", "#539 DB-central-XCOMP-CREATE", "#540 DB-central-XCOMP-FK", "#541 DB-central-XCOMP-GUARDS", "#542 FEATURE-createCompanyBranchReport", "#543 FEATURE-exportCompanyBranchReport", "#544 QA-U06"], "countClaim": 10, "tasks": [{"personNo": 31, "taskNo": 1, "id": "FE-R121", "type": "محجوب", "description": "إكمال محرر تعريف القوائم ونسخها وربط الحسابات المؤهل وتاريخه بعد عقد المصدر، مع بقاء التقارير الحالية على مالكها."}, {"personNo": 31, "taskNo": 2, "id": "FE-R122", "type": "محجوب", "description": "ربط التدفقات النقدية ومجاميعها ومصالحتها وتاريخ القطع، دون جدول تدفقات تجريبي أو مصدر افتراضي."}, {"personNo": 31, "taskNo": 3, "id": "FE-R123", "type": "محجوب", "description": "ربط مقارنة الفترات/الفروع/العملات والأبعاد بإصدارات ونطاقات واضحة، وتمييز المسودة والتوقع عن المرحل."}, {"personNo": 31, "taskNo": 4, "id": "FE-R124", "type": "محجوب", "description": "إكمال مركز تشغيل التقرير ومعاييره وقراءة حالة المهمة/النتيجة والجدولة المؤهلة، دون تنزيل ملف محلي بوصفه تقريراً خادمياً."}, {"personNo": 31, "taskNo": 5, "id": "FE-R125", "type": "استكمال", "description": "إكمال أبعاد/مناقلات الموازنة وتقاريرها الناقصة بعد عقدها، دون إعادة إنشاء/تقديم/قرار/تاريخ الدورة المربوطة الحالية."}, {"personNo": 31, "taskNo": 6, "id": "FE-R126", "type": "محجوب", "description": "ربط widgets Dashboard بعقود KPI المنشورة واحداً واحداً؛ صفر من الخادم فقط، وعدم التوفر عند غياب العقد."}, {"personNo": 31, "taskNo": 7, "id": "FE-R127", "type": "استكمال", "description": "إكمال البطاقات المحلية المتبقية مثل مشاريع/مندوبين بعد إثبات مالكها، مع عدم إعادة البيانات المالية التجريبية أو دمج قوائم الأدلة."}, {"personNo": 31, "taskNo": 8, "id": "FE-R128", "type": "محجوب", "description": "ربط اختيار الشركات/الفروع المصرح بها في XCOMP وخطط التوزيع والحصص حسب العقد المطابق للمصدر."}, {"personNo": 31, "taskNo": 9, "id": "FE-R129", "type": "محجوب", "description": "ربط حالات التسويات المحلية ومصالحة كل شركة وتقرير التعدد، دون إعلان نجاح موزع من نجاح شركة واحدة."}, {"personNo": 31, "taskNo": 10, "id": "FE-R130", "type": "ربط", "description": "إكمال التصدير/التنزيل/الطباعة المؤهلة للتقارير والنطاق/الحقول، وقبول أن أخطاء الصلاحية/الفراغ لا تتحول لأرقام افتراضية."}]}, {"number": 32, "title": "U17/U21: الخدمات والعقود والاستيراد", "scope": "نطاق التنفيذ الحالي: مداخل وشاشات ومراجع فقط في دورة الخدمات والاستيراد؛ لا تمثل حفظ عقد أو تطبيق دفعة في قاعدة الشركة.", "coordination": "الشخص 16 يوفر مالكي الخدمات والاستيراد وعقودهم، و17 للمرفقات/النتائج؛ لا محلل صيغة غير موثقة.", "sources": [{"label": "src/pages/Services/ServicesWorkspace.tsx", "path": "finance_system_frontend/src/pages/Services/ServicesWorkspace.tsx"}, {"label": "src/pages/LegacyImport/LegacyImportWorkspace.tsx", "path": "finance_system_frontend/src/pages/LegacyImport/LegacyImportWorkspace.tsx"}, {"label": "src/modules/workflow-catalogs", "path": "finance_system_frontend/src/modules/workflow-catalogs"}], "originalTasks": ["#260 R-U17", "#261 API-SPEC-U17", "#262 DB-tenant-U17-CREATE", "#263 DB-tenant-U17-FK", "#264 DB-tenant-U17-GUARDS", "#349 FEATURE-acceptServiceMilestone", "#350 FEATURE-correctServiceAcceptance", "#351 FEATURE-createServiceAgreement", "#352 C40", "#353 G06", "#354 READ-U17", "#355 REF-service_plan", "#356 QA-U17", "#488 WF-O06", "#489 R-U21", "#490 API-SPEC-U21", "#491 C48", "#492 DB-tenant-U21-CREATE", "#506 DB-tenant-U21-FK", "#507 DB-tenant-U21-GUARDS", "#508 READ-U21", "#509 REF-import_mapping", "#510 WF-X02", "#511 FEATURE-approveImportBatch", "#512 FEATURE-commitImportBatch", "#513 FEATURE-createImportBatch", "#514 FEATURE-mapImportBatch", "#515 FEATURE-resumeImportBatch", "#516 FEATURE-trialImportBatch", "#517 FEATURE-validateImportBatch", "#518 QA-U21"], "countClaim": 10, "tasks": [{"personNo": 32, "taskNo": 1, "id": "FE-R131", "type": "محجوب", "description": "ربط قائمة/تفاصيل/إنشاء/تعديل عقد الخدمة وخطته وبنوده ومراحله وأسعاره بعد عقد المالك، مع تاريخ النسخ الحقيقي."}, {"personNo": 32, "taskNo": 2, "id": "FE-R132", "type": "محجوب", "description": "ربط أدلة تنفيذ المرحلة ورفع مرفقاتها المؤهلة وقراءة نتيجتها؛ اختيار ملف محلي ليس دليلاً محفوظاً أو قبولاً."}, {"personNo": 32, "taskNo": 3, "id": "FE-R133", "type": "محجوب", "description": "ربط قبول/رفض/تصحيح المرحلة وقرار المعتمد وبصمة المحتوى وتاريخه، دون تحديث نجاح محلي."}, {"personNo": 32, "taskNo": 4, "id": "FE-R134", "type": "محجوب", "description": "ربط فوترة/تسوية العقد/البند وإيصال الضريبة/الذمة/القيد وتصحيحه عبر المالك، مع حقوق متبقية فعلية."}, {"personNo": 32, "taskNo": 5, "id": "FE-R135", "type": "محجوب", "description": "ربط تقارير الخدمات وإلغاء/إنهاء العقد وفق العقد والصلاحيات، مع الحفاظ على جميع المراحل والأدلة السابقة."}, {"personNo": 32, "taskNo": 6, "id": "FE-R136", "type": "محجوب", "description": "ربط إنشاء/اختيار حزمة استيراد ورفع مصدر خاص موثق، مع بيانات الصيغة/الإصدار وقراءة حالة الرفع."}, {"personNo": 32, "taskNo": 7, "id": "FE-R137", "type": "محجوب", "description": "إكمال محرر الخرائط والتحقق/التجربة ومعاينة صفوف مؤهلة وأخطاء وحجر وتصحيح، دون preview يزعم صحة مالية بلا خادم."}, {"personNo": 32, "taskNo": 8, "id": "FE-R138", "type": "محجوب", "description": "ربط اعتماد الدفعة وتطبيقها ومؤشر التقدم والنتيجة الصفية المحفوظة، مع key ثابت لكل نية وعدم تطبيق مرتين."}, {"personNo": 32, "taskNo": 9, "id": "FE-R139", "type": "محجوب", "description": "ربط الاستئناف بعد الانقطاع ومصالحة القطع/المجاميع والافتتاح/التاريخ وقراءة الخطأ الجزئي، لا progress محلي تجميلي."}, {"personNo": 32, "taskNo": 10, "id": "FE-R140", "type": "تحقق", "description": "قبول رحلة الخدمات والاستيراد عبر النوافذ الموجودة وRTL/الترجمة ورفض الصلاحية/تبدل الشركة، مع إبقاء الأنواع غير الموثقة unavailable."}]}, {"number": 33, "title": "U22 والإصدار: المخرجات والمزامنة والقبول", "scope": "نطاق التنفيذ الحالي: Service Worker للواجهة والنوافذ/الأحداث المحلية لا تعني offline مالي أو نتيجة عملية خادم؛ لا يعاد تصميم القشرة الحالية.", "coordination": "الشخص 17 لعقود المخرجات/الأجهزة/المزامنة، والشخص 18 للتأهيل التشغيلي؛ نشر السيرفر خارج التفويض الحالي.", "sources": [{"label": "src/shared/api/client.ts", "path": "finance_system_frontend/src/shared/api/client.ts"}, {"label": "src/components/window", "path": "finance_system_frontend/src/components/window"}, {"label": "src/context/WindowManagerContext.tsx", "path": "finance_system_frontend/src/context/WindowManagerContext.tsx"}, {"label": "src/shared/ui/dialog.tsx", "path": "finance_system_frontend/src/shared/ui/dialog.tsx"}, {"label": "docs/WORK_PROGRESS.md", "path": "finance_system_frontend/docs/WORK_PROGRESS.md"}, {"label": "public", "path": "finance_system_frontend/public"}], "originalTasks": ["#64 C54", "#87 G03", "#519 R-U22", "#520 API-SPEC-U22", "#521 C49", "#522 C50", "#523 DB-central-U22-CREATE", "#524 DB-central-U22-FK", "#525 DB-central-U22-GUARDS", "#526 DB-tenant-U22-CREATE", "#527 DB-tenant-U22-FK", "#528 DB-tenant-U22-GUARDS", "#529 READ-U22", "#530 REF-output_template", "#531 WF-X03", "#532 FEATURE-readOperationResult", "#533 FEATURE-subscribeCompanyEvents", "#534 FEATURE-syncOfflineBatch", "#535 QA-U22", "#545 E03", "#546 E04", "#547 E05", "#548 E06", "#549 E07", "#550 E08", "#551 E09", "#552 E10", "#553 E11", "#554 VERIFY-NFR-01", "#555 VERIFY-NFR-02", "#556 VERIFY-NFR-03", "#557 VERIFY-NFR-04", "#558 VERIFY-NFR-05", "#559 VERIFY-NFR-06", "#560 VERIFY-NFR-07", "#561 VERIFY-NFR-08", "#562 VERIFY-NFR-09", "#563 VERIFY-NFR-10", "#564 RELEASE-V1"], "countClaim": 10, "tasks": [{"personNo": 33, "taskNo": 1, "id": "FE-R141", "type": "محجوب", "description": "ربط اختيار قالب/لغة/نسخة وإعداد مهمة توليد مخرج من وثيقة/تقرير ثابت، ثم قراءة الحالة والنتيجة المحمية."}, {"personNo": 33, "taskNo": 2, "id": "FE-R142", "type": "محجوب", "description": "ربط طباعة/إعادة طباعة الإيصال والتقرير والملصق عبر مخرج محفوظ، مع فصل فشل الطباعة عن نجاح البيع/الدفع."}, {"personNo": 33, "taskNo": 3, "id": "FE-R143", "type": "محجوب", "description": "ربط مركز التصدير/التنزيل وروابط الملفات الخاصة وتاريخها/انتهائها وأخطاء الصلاحية، دون URL مالي عام."}, {"personNo": 33, "taskNo": 4, "id": "FE-R144", "type": "محجوب", "description": "ربط المرفقات: الرفع/الفحص/الربط/العرض/التنزيل حسب أهلية المصدر والحجم والنوع؛ لا اعتبار اختيار ملف حفظاً."}, {"personNo": 33, "taskNo": 5, "id": "FE-R145", "type": "محجوب", "description": "ربط عرض نتيجة العملية وهوية unknown وسجل المحاولات وقراءة المصالحة، مع إخفاء نتائج العضوية/الشركة السابقة."}, {"personNo": 33, "taskNo": 6, "id": "FE-R146", "type": "محجوب", "description": "ربط أحداث الشركة والاشتراك/الاستئناف/المؤشر وإلغاء الاشتراك عند تغير السياق، مع معالجة events مكررة أو متأخرة."}, {"personNo": 33, "taskNo": 7, "id": "FE-R147", "type": "محجوب", "description": "ربط إعداد الأجهزة وأوامرها وحالاتها ورسائل فشلها/unknown وإعادة الاتصال وفق مالكها، دون إعادة تحصيل بسبب الجهاز."}, {"personNo": 33, "taskNo": 8, "id": "FE-R148", "type": "محجوب", "description": "ربط طابور المزامنة المالية ونتائج الدفعات/التعارضات وحسمها بعد عقد مؤهل، مع توضيح أن cache shell ليس offline أعمال."}, {"personNo": 33, "taskNo": 9, "id": "FE-R149", "type": "تحقق", "description": "تأهيل العربية/RTL/الوصول/لوحة المفاتيح/الاستجابة والنوافذ/المفضلة/الخصوصية في الرحلات المكتملة، مع عدم كشف بيانات ERP في SEO أو مخرجات عامة."}, {"personNo": 33, "taskNo": 10, "id": "FE-R150", "type": "تحقق", "description": "قبول رحلة الإصدار شراء→مخزون→بيع→تحصيل→مرتجع→تقرير واختبارات الانقطاع/السحب/العزل على الواجهة والباك؛ تحديث أدلة التسليم والموانع دون إعلان100%."}]}], "general": [{"title": "مقدمة الملف", "blocks": [{"kind": "p", "text": "تاريخ المراجعة: 2026-11-21. مساحة العمل المحلية الحالية، بما فيها tracked وuntracked، هي أساس هذه اللقطة. الملف الآخر: توزيع الباك (BACKEND_REMAINING_TASKS_BY_PERSON_2026_11_21.md)."}, {"kind": "p", "text": "التوزيع: 150 مهمة توزيع، على 15 شخصاً؛ الأشخاص من 19 إلى 33، ولكل شخص عشر مهام بالضبط. الأرقام متصلة بين الملفين، فلا يحمل الشخص نفسه عشر مهام في كل ملف. التوزيع إداري مقترح؛ لا يعني أن هؤلاء أشخاص مسمّون أو أنهم يعملون حالياً، ولا أن المهام متساوية زمنياً."}, {"kind": "p", "text": "معرفات BE-R وFE-R جديدة لتقسيم العمل فقط، وليست إعادة ترقيم لمعرفات المشروع الأصلية الـ564، ولا عدّاً لما اكتمل/تبقى منها. المهمة الأصلية قد تجمع عدة شرائح تنفيذ/ربط/قبول موزعة هنا. مراجعها الأصلية محفوظة بالمعرف والرقم، ولم نغيّر سجل المهام أو ملف التسليم التاريخي."}]}, {"title": "حدود المراجعة وكيف تقرأ الحالة", "blocks": [{"kind": "p", "text": "هذه الجولة مراجعة مصدر وتوزيع مهام فقط: فحص Git والتغييرات المحلية، ومسارات API بما فيها agent2-ops، وملفات الخدمات/المستهلكين، وأحدث العقود/سجلات التقدم. لم نشغّل اختبارات أو عمليات مالية أو migrations أو نشر في هذه الجولة، ولم نغيّر كود المنتج أو قاعدة المستخدم أو أسراره. أرقام الاختبارات السابقة الواردة في المراجع أدلة تاريخية محدودة وليست نتائج جديدة لهذه المراجعة."}, {"kind": "li", "text": "حالة التنفيذ مذكورة تحت كل شخص بحسب نطاقه: غير منفذ، باك جزئي/موجود، خدمة فرونت فقط، مربوط جزئياً أو مربوط. وجود route أو schema أو تعريف دالة لا يثبت دورة كاملة."}, {"kind": "li", "text": "حالة الإثبات لكل مهمة في هذا التوزيع: مراجعة مصدر. ما له فحص ساكن/سلوك معزول قديم يُراجع في مصدره؛ لا مهمة هنا تحمل شهادة نشر وقبول بيئة فعلية."}, {"kind": "li", "text": "نوع المتبقي داخل الجدول مستقل عن الحالتين: تنفيذ، استكمال، ربط، عقد، تحقق، أو محجوب باعتماد. «تحقق» يعني إثبات/تأهيل كود موجود، وليس إعادة كتابته؛ «محجوب» لا يعني غياب كل الباك."}, {"kind": "li", "text": "لا توضع الشاشات المربوطة حديثاً ضمن إنشاء من الصفر؛ يستكمل صاحب المهمة الجزء المحدد فقط. إذا استجد تنفيذ بعد هذه اللقطة، يسجله ويضيق المهمة قبل البدء."}, {"kind": "li", "text": "الفراغ/غير المتاح/Forbidden ليست بيانات مالية صفرية. لا mocks أو نجاح محلي أو صلاحية بديلة عن التخويل الحقيقي."}]}, {"title": "نتائج المراجعة التي تغيّر توزيع العمل", "blocks": [{"kind": "oli", "text": "تصحيحات opening-batches وmovement/transfer وحراس counts وإيصالات القيود/14 فعل أصل وحفظ محاولة الافتتاح/الأصل موجودة محلياً؛ المتبقي تأهيل الأثر والحدود المشار إليها، وليس إعادة نفس الإصلاحات."}, {"kind": "oli", "text": "قراءات U01/U02/U03/U04 وFX/شروط الدفع/lookup والتتبع والجرد/الأهلية وأوامر التجميع والإقفال السنوي ومحطات/تقارير POS أضيفت جزئياً. توجد كتابة غير موصولة أو محجوبة، فلا تختزل الوحدة إلى «غير منفذة»."}, {"kind": "oli", "text": "قائمة/تفاصيل رؤوس فواتير المبيعات أضيفت في U11 مع واجهتها؛ لا توجد بذلك دورة حفظ أسطر/إجماليات أو أوامر/عروض بيع. المرجع: عقد القراءة الحديث (finance_system_backend/ERP_V1_Files/U11_INVOICE_READS_2026_11_21.md)."}, {"kind": "oli", "text": "OnboardingSchemaPlan::DEFERRED ما زال يستبعد900011/900015/900016/900021، و900011 يشترط tax_ledger_events. أصل الاعتماد لدى الشخص 9، لا جدول شكلي ولا حذف guards."}, {"kind": "oli", "text": "routes/api.php يتضمن agent2-ops.php؛ مسارات قراءة الاستيراد/المطابقة وmatch/unmatch موجودة. وكذلك /commercial/parties/{partyId}/profile معرف في الملف المضمَّن؛ لا نعتمد وصفاً قديماً يقول إنه غير مسجّل."}, {"kind": "oli", "text": "خدمات صيانة الحساب وتعديل المسودة/قرار الاعتماد وعمليات الحركة/الجرد موجودة، لكن بحث المستهلكين لا يجعلها واجهة كتابة مكتملة. postStockAdjustment القديم وقراءات الأصول تحتاج مطابقة إضافية."}, {"kind": "oli", "text": "إصلاحات النوافذ/الحوارات وPOS وU11 جرت بالتوازي؛ يجب الحفاظ عليها ومراجعة Git مجدداً قبل تسليم أي مهمة. في الفحص الختامي ظهرت src/modules/pos/pos-order-reads/ مع PosOrderPanel موصولاً على U18-pos_sale: قائمة/تفاصيل الطلب ومحتوى السلة للقراءة فقط؛ لم ننفذ اختبارات قبول لها في هذه الجولة، ولا تعني حفظ/تسعير/تأكيد/دفع بيع. لا تعاد هذه القراءة من الصفر."}]}, {"title": "قواعد الاعتماد والتسليم المشتركة", "blocks": [{"kind": "li", "text": "لا يشترط انتظار انتهاء كل الباك لبدء الفرونت؛ تنفذ شريحة مؤهلة: عقد/مالك/قراءة/كتابة/صلاحية/اختبار ثم واجهة وقبول، مع إكمال الاعتماد الضروري لدى مالكه أولاً. ترتيب الأشخاص ليس جدولاً زمنياً أو موافقة على توازٍ غير آمن."}, {"kind": "li", "text": "الشخص 9 ينجز اعتماد Tax السابق للخزينة/POS مبكراً؛ الشخص 10 يكمل الشراء ثم11 البيع وفق رحلة المنتج، مع تنسيق الجزء المستقل عند الحاجة."}, {"kind": "li", "text": "لا SQL في Controller/Domain ولا كتابة في جدول مالك آخر. الحساب العشري كسلاسل/Decimal، والنسخ والأقفال والبصمات وCSRF/cookies وUUID idempotency والتخويل الحي مطلوبة قبل الأثر وعند الإعادة."}, {"kind": "li", "text": "أي صلاحية جديدة تتبع artifact/registry/catalog ومراياها وbootstrap الشركات الجديدة باختبار انجراف؛ الشركات القديمة بترقية صريحة لا تعيد grant مسحوباً."}, {"kind": "li", "text": "المالك الوظيفي يعد تعديل مساراته/Provider/manifest في patch محدود؛ دمج الملفات المشتركة منسق، ولا يستبدلها بنسخة HEAD. مالك Tax يكتب tax ledger، ومالك FX يكتب الفروق، ومالك النقد يؤكد القبض/الصرف، ومالك المخزون يحرك الكمية، ومالك المحاسبة يرحل القيد."}, {"kind": "li", "text": "كل شخص يسلم: مراجع العقود/المهام الأصلية، ما كان موجوداً وما أكمله، الملفات، القراءة والكتابة وإيصال النتيجة/الإعادة/تغير الحمولة/السحب/العزل والفشل المنطبق، وفحوصه بأرقام متوقعة، والمتبقي/العائق وأوامر نشر ورجوع للمراجعة."}, {"kind": "li", "text": "التأهيل في قواعد مؤقتة معزولة على المحرك المستهدف. لا migrate:fresh/drop/truncate على قاعدة المستخدم، ولا أسرار في الملفات/argv/logs، ولا نشر/منح/ترحيل على السيرفر ضمن هذا التوزيع دون تفويض مستقل."}, {"kind": "li", "text": "تجنب تكرار أجنحة كبيرة بلا تغيير؛ الاختبار الفاشل أو الموقوف أو القديم غير المؤهل لا يحسب نجاحاً. لا إعلان RELEASE-V1 من build أو قراءة واجهة."}]}, {"title": "مراجع ولقطة التحقق", "blocks": [{"kind": "li", "text": "فهرس المهام564 التاريخي (TASKS_564_HANDOFF_2026_11_20.json)، نطاق تدقيق19 نوفمبر (REMAINING_WORK_AUDIT_2026_11_19.md)، تسليم20 نوفمبر (REMAINING_WORK_REVIEW_2026_11_20.txt)."}, {"kind": "li", "text": "سجل المهام الحالي (finance_system_backend/ERP_V1_Files/TASK_STATUS.md)، السياق الحالي (finance_system_backend/ERP_V1_Files/PROJECT_CONTEXT.md)، ضبط التنفيذ (finance_system_backend/ERP_V1_Files/STAGED_EXECUTION_CONTROL.md)، نطاق قبولV1 (finance_system_backend/ERP_V1_Files/V1_SCOPE_AND_ACCEPTANCE_2026_10_25.md)."}, {"kind": "li", "text": "خريطة الربط (finance_system_frontend/docs/API_INTEGRATION_MAP.md)، سجل الفرونت (finance_system_frontend/docs/WORK_PROGRESS.md)، إثبات الحزمة0 وحدوده (PACKAGE_0_CONTRACT_RECHECK_2026_11_21.md)."}, {"kind": "p", "text": "HEAD المحلي عند إعداد الملف: backend 1629a47، frontend 363d841. بدأت المراجعة على backend 2134529 وfrontend c4cdc64 مع تغييرات محلية؛ سجّل الطرف الآخر أثناء العمل commit إلى الرأسين أعلاه. أصبح الباك نظيفاً، وبقي الفرونت يحوي تعديلات POS وpos-order-reads غير ملتزمة عند الفحص الختامي. لم ننفذ نحن fetch أوcommit أوpush، ولم نستبدل أياً من تلك التغييرات."}, {"kind": "p", "text": "التحقق من الملفين:33 شخصاً فريداً،10 مهام لكل شخص،330 معرف توزيع فريداً؛ الأعداد تصف هذا التقسيم الإداري فقط. مطابقات المسارات/المراجع والعدد أجريت آلياً، وليست اختبارات منتج."}, {"kind": "p", "text": "المعرفات الأصلية564 كاملة محفوظة في ملحق ملف الباك (BACKEND_REMAINING_TASKS_BY_PERSON_2026_11_21.md#ملحق-حفظ-معرفات-المشروع-الأصلية564)، وروابط نطاق كل شخص مذكورة أعلاه. أي متطلب مشترك/غير مصنف لا يسقط؛ يعود لمصفوفة FR/AC/NFR ومسؤول مطابقة المصدر بالشخص 1 ثم يربط بشريحته الفعلية."}]}]};
+
+  /* ---------- constants ---------- */
+  const KEY = "frontend-tasks-dashboard:v1";
+  const PEOPLE = DATA.people;
+  const BY_NO = new Map(PEOPLE.map(p => [p.number, p]));
+  const ALL = PEOPLE.flatMap(p => p.tasks);
+  const BY_ID = new Map(ALL.map(t => [t.id, t]));
+  const TYPE_ORDER = [...new Set(ALL.map(t => t.type))];
+  const TYPE_CLASS = { "عقد": "t-contract", "تحقق": "t-verify", "ربط": "t-wire", "استكمال": "t-complete", "محجوب": "t-blocked" };
+
+  /* ---------- helpers ---------- */
+  const $ = sel => document.querySelector(sel);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtPct = v => String(Math.round(v * 10) / 10);
+  const pctOf = (done, total) => (total ? (done / total) * 100 : 0);
+  const typeClass = type => TYPE_CLASS[type] || "";
+
+  /* ---------- state ---------- */
+  const completed = new Set();
+  let lastToggleId = null;
+  const view = { person: "all", status: "all", type: "all", query: "" };
+
+  function showNotice(msg) {
+    const n = $("#notice");
+    n.textContent = msg || "";
+    n.hidden = !msg;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      const map = obj && obj.completed ? obj.completed : {};
+      Object.keys(map).forEach(id => { if (map[id] === true && BY_ID.has(id)) completed.add(id); });
+    } catch (e) {
+      showNotice("تعذر قراءة الحالة المحفوظة في هذا المتصفح؛ تبدأ اللوحة بحالة فارغة.");
+    }
+  }
+
+  function saveState() {
+    const map = {};
+    completed.forEach(id => { map[id] = true; });
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), completed: map }));
+    } catch (e) {
+      showNotice("تعذر الحفظ في هذا المتصفح؛ لن يبقى التقدم بعد إغلاق الصفحة.");
+    }
+  }
+
+  function countDone(list) {
+    let n = 0;
+    for (const t of list) if (completed.has(t.id)) n++;
+    return n;
+  }
+
+  /* ---------- filtering ---------- */
+  function visibleTasks() {
+    const q = view.query.trim().toLowerCase();
+    return ALL.filter(t => {
+      if (view.person !== "all" && t.personNo !== view.person) return false;
+      const isDone = completed.has(t.id);
+      if (view.status === "done" && !isDone) return false;
+      if (view.status === "pending" && isDone) return false;
+      if (view.type !== "all" && t.type !== view.type) return false;
+      if (q) {
+        const p = BY_NO.get(t.personNo);
+        const hay = [String(t.personNo), "شخص " + t.personNo, p.title, t.id, t.description, t.type].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- rendering: stats ---------- */
+  function updateStats() {
+    const total = ALL.length;
+    const done = countDone(ALL);
+    const pending = total - done;
+    const pct = pctOf(done, total);
+    $("#totalCount").textContent = total;
+    $("#doneCount").textContent = done;
+    $("#pendingCount").textContent = pending;
+    $("#pct").textContent = fmtPct(pct) + "%";
+    $("#meter").setAttribute("aria-valuenow", String(Math.round(pct * 10) / 10));
+    $("#meterFill").style.width = pct + "%";
+  }
+
+  /* ---------- rendering: people sidebar ---------- */
+  function renderPeople() {
+    const total = ALL.length;
+    const done = countDone(ALL);
+    const allBtn = `
+      <li><button type="button" class="person-btn" data-person="all" aria-pressed="${view.person === "all"}">
+        <div class="p-top"><span>كل الأشخاص</span><span>${done} / ${total} · ${fmtPct(pctOf(done, total))}%</span></div>
+        <div class="p-all-title">جميع المهام في الملف</div>
+        <div class="bar"><span style="width:${pctOf(done, total)}%"></span></div>
+      </button></li>`;
+    const items = PEOPLE.map(p => {
+      const d = countDone(p.tasks);
+      const n = p.tasks.length;
+      return `
+      <li><button type="button" class="person-btn" data-person="${p.number}" aria-pressed="${view.person === p.number}">
+        <div class="p-top"><span>الشخص ${p.number}</span><span>${d} / ${n} · ${fmtPct(pctOf(d, n))}%</span></div>
+        <div class="p-title">${esc(p.title)}</div>
+        <div class="cells" style="--n:${n}" aria-hidden="true">${p.tasks.map(t => `<span class="${completed.has(t.id) ? "on" : ""}"></span>`).join("")}</div>
+      </button></li>`;
+    });
+    $("#peopleList").innerHTML = allBtn + items.join("");
+  }
+
+  /* ---------- rendering: main list ---------- */
+  function taskHTML(t) {
+    const done = completed.has(t.id);
+    const id = esc(t.id);
+    return `
+    <li class="task${done ? " is-done" : ""}">
+      <label class="check"><input type="checkbox" data-id="${id}"${done ? " checked" : ""} aria-label="تم إنجاز ${id}"></label>
+      <div class="task-body">
+        <div class="task-meta">
+          <span>رقم ${t.taskNo}</span>
+          <code class="dist-id">${id}</code>
+          <span class="type-pill ${typeClass(t.type)}">${esc(t.type)}</span>
+          ${done ? '<span class="done-tag">مكتملة</span>' : ""}
+        </div>
+        <p class="task-desc">${esc(t.description)}</p>
+      </div>
+      <button type="button" class="btn btn-ghost details-btn" data-id="${id}">عرض التفاصيل</button>
+    </li>`;
+  }
+
+  function groupHTML(p, items) {
+    const d = countDone(p.tasks);
+    return `
+    <section class="group" aria-labelledby="g-${p.number}">
+      <header class="group-head">
+        <h3 id="g-${p.number}">الشخص ${p.number} — ${esc(p.title)}</h3>
+        <span class="gcount">${d} / ${p.tasks.length} مكتملة</span>
+      </header>
+      <ul class="task-list">${items.map(taskHTML).join("")}</ul>
+    </section>`;
+  }
+
+  function sourcesHTML(list) {
+    if (!list.length) return "<p>لا توجد مواضع فحص مذكورة لهذا الشخص.</p>";
+    return `<ul class="srclist">${list.map(s => `<li><span>${esc(s.label)}</span><br><code>${esc(s.path)}</code></li>`).join("")}</ul>`;
+  }
+
+  function refsHTML(list) {
+    if (!list.length) return "<p>لا توجد مراجع أصلية مذكورة.</p>";
+    return `<div class="chips">${list.map(x => `<span class="ltr">${esc(x)}</span>`).join("")}</div>`;
+  }
+
+  function personPanelHTML(p) {
+    const d = countDone(p.tasks);
+    const n = p.tasks.length;
+    return `
+    <section class="person-card" aria-label="بيانات الشخص ${p.number}">
+      <div class="pc-head">
+        <div>
+          <p class="pc-no">الشخص ${p.number}</p>
+          <h2>${esc(p.title)}</h2>
+        </div>
+        <div class="pc-stat">${d} / ${n} مكتملة · ${fmtPct(pctOf(d, n))}%</div>
+      </div>
+      <details>
+        <summary>نطاق التنفيذ والاعتماد ومواضع الفحص</summary>
+        <div class="dl">
+          <div><p>${esc(p.scope)}</p></div>
+          <div><h4>الاعتماد/التنسيق</h4><p>${esc(p.coordination)}</p></div>
+          <div><h4>مصادر الفحص ومواضع العمل</h4>${sourcesHTML(p.sources)}</div>
+          <div><h4>المهام الأصلية ذات الصلة بهذا النطاق</h4>${refsHTML(p.originalTasks)}</div>
+        </div>
+      </details>
+    </section>`;
+  }
+
+  function renderMain(restoreId) {
+    const list = visibleTasks();
+    $("#resultLine").textContent = `عرض ${list.length} من ${ALL.length} مهمة`;
+    $("#personPanel").innerHTML = view.person === "all" ? "" : personPanelHTML(BY_NO.get(view.person));
+
+    const groups = PEOPLE
+      .filter(p => view.person === "all" || p.number === view.person)
+      .map(p => ({ p, items: list.filter(t => t.personNo === p.number) }))
+      .filter(g => g.items.length > 0);
+
+    $("#taskList").innerHTML = groups.map(g => groupHTML(g.p, g.items)).join("");
+    $("#emptyState").hidden = list.length > 0;
+
+    if (restoreId) {
+      const el = document.querySelector(`#taskList input[data-id="${CSS.escape(restoreId)}"]`);
+      if (el) el.focus();
+    }
+  }
+
+  function refreshAll(restoreId) {
+    updateStats();
+    renderPeople();
+    renderMain(restoreId || null);
+  }
+
+  /* ---------- toggling completion ---------- */
+  function setDone(id, value, fromModal) {
+    if (!BY_ID.has(id)) return;
+    if (value) completed.add(id); else completed.delete(id);
+    saveState();
+    const mStatus = $("#mStatus");
+    if (mStatus) mStatus.textContent = value ? "مكتملة" : "متبقية";
+    const mCheck = $("#mCheck");
+    if (mCheck && mCheck.dataset.id === id) mCheck.checked = value;
+    refreshAll(fromModal ? null : id);
+  }
+
+  /* ---------- details modal ---------- */
+  let lastTrigger = null;
+
+  function detailHTML(t, p) {
+    const done = completed.has(t.id);
+    const id = esc(t.id);
+    return `
+    <div class="m-meta">
+      <code class="dist-id">${id}</code>
+      <span class="type-pill ${typeClass(t.type)}">${esc(t.type)}</span>
+      <span>رقم ${t.taskNo} لدى الشخص ${p.number}</span>
+    </div>
+    <label class="m-check">
+      <input type="checkbox" id="mCheck" data-id="${id}"${done ? " checked" : ""}>
+      <span>الحالة: <span id="mStatus">${done ? "مكتملة" : "متبقية"}</span></span>
+    </label>
+    <div class="dl">
+      <div><h4>المهمة المطلوبة وحد إنهائها</h4><p class="m-desc">${esc(t.description)}</p></div>
+      <div><h4>الشخص</h4><p>الشخص ${p.number} — ${esc(p.title)}</p></div>
+      <div><h4>نطاق التنفيذ والتنسيق</h4><p>${esc(p.scope)}</p><p>${esc(p.coordination)}</p></div>
+      <div><h4>مصادر الفحص ومواضع العمل</h4>${sourcesHTML(p.sources)}</div>
+      <div><h4>المهام الأصلية ذات الصلة بنطاق الشخص</h4>${refsHTML(p.originalTasks)}</div>
+    </div>`;
+  }
+
+  function openDetails(id, trigger) {
+    const t = BY_ID.get(id);
+    if (!t) return;
+    lastTrigger = trigger || null;
+    $("#modalBody").innerHTML = detailHTML(t, BY_NO.get(t.personNo));
+    $("#modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#mClose").focus();
+  }
+
+  function closeModal() {
+    if ($("#modal").hidden) return;
+    $("#modal").hidden = true;
+    document.body.style.overflow = "";
+    if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
+    lastTrigger = null;
+  }
+
+  function trapFocus(e) {
+    const box = $("#modalBox");
+    const items = [...box.querySelectorAll("button, input, select, a[href]")].filter(el => !el.disabled);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  /* ---------- export & reset ---------- */
+  function exportProgress() {
+    const done = countDone(ALL);
+    const payload = {
+      source: "FRONTEND_REMAINING_TASKS_BY_PERSON_2026_11_21.md",
+      exportedAt: new Date().toISOString(),
+      total: ALL.length,
+      completed: done,
+      pending: ALL.length - done,
+      percent: fmtPct(pctOf(done, ALL.length)),
+      tasks: ALL.map(t => ({ id: t.id, personNo: t.personNo, taskNo: t.taskNo, type: t.type, completed: completed.has(t.id) }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "frontend-tasks-progress.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function resetProgress() {
+    const count = countDone(ALL);
+    if (count === 0) { showNotice("لا توجد مهام مكتملة لإعادة ضبطها."); return; }
+    if (!window.confirm(`سيتم مسح حالة ${count} مهمة مكتملة. هل تريد المتابعة؟`)) return;
+    completed.clear();
+    saveState();
+    showNotice("");
+    refreshAll();
+  }
+
+  /* ---------- notes ---------- */
+  function renderNotes() {
+    $("#notes").innerHTML = DATA.general.map(s => {
+      let out = `<h3>${esc(s.title)}</h3>`;
+      let list = null;
+      for (const b of s.blocks) {
+        if (b.kind === "li" || b.kind === "oli") {
+          const tag = b.kind === "li" ? "ul" : "ol";
+          if (list !== tag) {
+            if (list) out += `</${list}>`;
+            out += `<${tag}>`;
+            list = tag;
+          }
+          out += `<li>${esc(b.text)}</li>`;
+        } else {
+          if (list) { out += `</${list}>`; list = null; }
+          out += `<p>${esc(b.text)}</p>`;
+        }
+      }
+      if (list) out += `</${list}>`;
+      return out;
+    }).join("");
+  }
+
+  /* ---------- events ---------- */
+  function bindEvents() {
+    $("#peopleList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-person]");
+      if (!btn) return;
+      const v = btn.dataset.person;
+      view.person = v === "all" ? "all" : Number(v);
+      renderPeople();
+      renderMain();
+    });
+
+    $("#search").addEventListener("input", e => {
+      view.query = e.target.value;
+      renderMain();
+    });
+
+    $("#statusFilter").addEventListener("change", e => {
+      view.status = e.target.value;
+      renderMain();
+    });
+
+    $("#typeFilter").addEventListener("change", e => {
+      view.type = e.target.value;
+      renderMain();
+    });
+
+    $("#taskList").addEventListener("click", e => {
+      const btn = e.target.closest(".details-btn");
+      if (btn) openDetails(btn.dataset.id, btn);
+    });
+
+    document.addEventListener("change", e => {
+      const input = e.target;
+      if (input.matches('input[type="checkbox"][data-id]')) {
+        const inModal = !!input.closest("#modal");
+        setDone(input.dataset.id, input.checked, inModal);
+      }
+    });
+
+    $("#exportBtn").addEventListener("click", exportProgress);
+    $("#resetBtn").addEventListener("click", resetProgress);
+
+    $("#clearFilters").addEventListener("click", () => {
+      view.query = "";
+      view.status = "all";
+      view.type = "all";
+      $("#search").value = "";
+      $("#statusFilter").value = "all";
+      $("#typeFilter").value = "all";
+      renderMain();
+    });
+
+    $("#mClose").addEventListener("click", closeModal);
+    $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+    document.addEventListener("keydown", e => {
+      if ($("#modal").hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+      else if (e.key === "Tab") { trapFocus(e); }
+    });
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    loadState();
+    $("#typeFilter").innerHTML = `<option value="all">كل الأنواع</option>` +
+      TYPE_ORDER.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    renderNotes();
+    bindEvents();
+    refreshAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
