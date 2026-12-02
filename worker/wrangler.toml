@@ -1,0 +1,10 @@
+name = "frontend-tasks-progress"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+GITHUB_OWNER = "Ayhamkassar"
+GITHUB_REPO = "FrontEndTasks"
+GITHUB_BRANCH = "main"
+GITHUB_PATH = "progress.json"
+ALLOWED_ORIGINS = "https://ayhamkassar.github.io"
