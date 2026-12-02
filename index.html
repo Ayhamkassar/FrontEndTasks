@@ -373,7 +373,9 @@ input[type="search"], select {
   /* ---------- constants ---------- */
   /* Worker endpoint that reads/writes the shared progress.json. Replace after deploying the Worker. */
   /* Worker endpoint that reads/writes the shared progress.json. Replace after deploying the Worker. */
-const PROGRESS_API = "https://frontend-tasks-progress.ayham-tasks.workers.dev/progress";
+/* Google Apps Script Web App endpoint */
+const PROGRESS_API = "https://script.google.com/macros/s/AKfycbwDB2RbnHitXfH13lwTKmCgvTm2Z8O4KPPaeh3x8TLtrgpRwtCgjxccVHgs_2ovQhB77g/exec";
+let jsonpCounter = 0;
   /* Last confirmed shared state, used only for read-only display when the Worker is unreachable. */
   const CACHE_KEY = "frontend-tasks-dashboard:shared-cache:v2";
   const MAX_SAVE_ATTEMPTS = 3;
