@@ -372,7 +372,8 @@ input[type="search"], select {
 
   /* ---------- constants ---------- */
   /* Worker endpoint that reads/writes the shared progress.json. Replace after deploying the Worker. */
-  const PROGRESS_API = "https://frontend-tasks-progress.ayham-tasks.workers.dev/progress";
+  /* Worker endpoint that reads/writes the shared progress.json. Replace after deploying the Worker. */
+const PROGRESS_API = "https://frontend-tasks-progress.ayham-tasks.workers.dev/progress";
   /* Last confirmed shared state, used only for read-only display when the Worker is unreachable. */
   const CACHE_KEY = "frontend-tasks-dashboard:shared-cache:v2";
   const MAX_SAVE_ATTEMPTS = 3;
@@ -414,34 +415,84 @@ input[type="search"], select {
     n.hidden = !msg;
   }
 
-  function isConfigured() {
-    return !PROGRESS_API.includes("REPLACE-WITH");
-  }
+function isConfigured() {
+  return PROGRESS_API.startsWith("https://script.google.com/macros/s/");
+}
 
   /* one request to the Worker; never throws */
-  async function apiRequest(method, body) {
-    const url = method === "GET" ? PROGRESS_API + "?t=" + Date.now() : PROGRESS_API;
-    let res;
-    try {
-      res = await fetch(url, {
-        method,
-        cache: "no-store",
-        headers: body ? { "Content-Type": "application/json" } : {},
-        body: body ? JSON.stringify(body) : undefined,
+function jsonpRequest() {
+  return new Promise(resolve => {
+    const callbackName = `__progressCallback_${Date.now()}_${++jsonpCounter}`;
+    const script = document.createElement("script");
+    let settled = false;
+
+    const cleanup = () => {
+      delete window[callbackName];
+      script.remove();
+      clearTimeout(timeout);
+    };
+
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(result);
+    };
+
+    const timeout = setTimeout(() => {
+      finish({ ok: false, status: 0, data: null });
+    }, 15000);
+
+    window[callbackName] = data => {
+      finish({
+        ok: !!(data && data.success),
+        status: data && data.success ? 200 : 500,
+        data: data || null
       });
-    } catch (e) {
-      return { ok: false, status: 0, data: null };
-    }
-    let data = null;
-    try { data = await res.json(); } catch (e) { data = null; }
-    return { ok: res.ok, status: res.status, data };
+    };
+
+    script.onerror = () => {
+      finish({ ok: false, status: 0, data: null });
+    };
+
+    script.src =
+      `${PROGRESS_API}?callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
+
+    document.head.appendChild(script);
+  });
+}
+
+/* Write using no-cors, then read back to verify the saved state. */
+async function apiRequest(method, body) {
+  if (method === "GET") {
+    return jsonpRequest();
   }
 
-  function applyServer(data) {
-    const list = Array.isArray(data.completedTasks) ? data.completedTasks : [];
-    serverIds = new Set(list.filter(id => BY_ID.has(id)));
-    if (typeof data.version === "string") serverVersion = data.version;
+  try {
+    await fetch(PROGRESS_API, {
+      method: "POST",
+      mode: "no-cors",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8"
+      },
+      body: JSON.stringify(body)
+    });
+
+    // The POST response is opaque in no-cors mode.
+    // A fresh GET is therefore required to verify the actual saved data.
+    return await jsonpRequest();
+
+  } catch (e) {
+    return { ok: false, status: 0, data: null };
   }
+}
+
+function applyServer(data) {
+  const list = Array.isArray(data.completedTasks) ? data.completedTasks : [];
+  serverIds = new Set(list.filter(id => BY_ID.has(id)));
+  serverVersion = null;
+}
 
   function writeCache() {
     try {
@@ -498,48 +549,77 @@ input[type="search"], select {
     return "تعذر الاتصال بالخادم المشترك؛ تُعرض آخر نسخة محفوظة للقراءة فقط ولا يمكن تعديل الحالة الآن. حدّث الصفحة لإعادة المحاولة.";
   }
 
-  const SAVE_ERRORS = {
-    github_auth_failed: "تعذر التحقق من صلاحية الخادم لدى GitHub؛ لم يُحفظ التغيير.",
-    github_rate_limited: "تم تجاوز حد الطلبات مؤقتاً؛ لم يُحفظ التغيير، حاول بعد قليل.",
-    conflict: "حدث تعديل متزامن من زائر آخر؛ لم يُحفظ التغيير، حاول مرة أخرى.",
-  };
-  const DEFAULT_SAVE_ERROR = "تعذر حفظ التغيير على الخادم المشترك؛ أُعيدت الحالة إلى آخر نسخة مؤكدة.";
-
+const DEFAULT_SAVE_ERROR =
+  "تعذر تأكيد حفظ التغيير على الخادم المشترك؛ أُعيدت الحالة إلى آخر نسخة مؤكدة. حاول مرة أخرى.";
   /* runs one at a time (see saveState); the Worker only confirms what it has written */
-  async function syncOnce() {
-    if (!remoteReady || (!pendingReset && pendingIntents.size === 0)) return;
-    const snap = { reset: pendingReset, seq: resetSeq, intents: new Map(pendingIntents) };
-    let ok = false;
-    let failure = null;
-    for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt++) {
-      const desired = computeDesired(snap);
-      const res = await apiRequest("PUT", { completedTasks: desired, baseVersion: serverVersion });
-      if (res.ok && res.data && Array.isArray(res.data.completedTasks)) {
-        applyServer(res.data);
-        writeCache();
-        ok = true;
-        break;
-      }
-      if (res.status === 409 && res.data && res.data.current) {
-        // Another visitor saved first: take the newer shared state and re-apply our change on top.
-        applyServer(res.data.current);
-        failure = "conflict";
-        continue;
-      }
-      failure = (res.data && res.data.error) || "network";
+function sameTaskList(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+
+  const left = [...a].sort();
+  const right = [...b].sort();
+
+  return left.length === right.length &&
+    left.every((id, index) => id === right[index]);
+}
+
+/* Process one save at a time and verify it by reading the shared state. */
+async function syncOnce() {
+  if (!remoteReady || (!pendingReset && pendingIntents.size === 0)) return;
+
+  const snap = {
+    reset: pendingReset,
+    seq: resetSeq,
+    intents: new Map(pendingIntents)
+  };
+
+  let ok = false;
+
+  for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt++) {
+    const desired = computeDesired(snap);
+
+    const res = await apiRequest("POST", {
+      completedTasks: desired
+    });
+
+    if (
+      res.ok &&
+      res.data &&
+      Array.isArray(res.data.completedTasks) &&
+      sameTaskList(res.data.completedTasks, desired)
+    ) {
+      applyServer(res.data);
+      writeCache();
+      ok = true;
       break;
     }
 
-    // Settled (confirmed or failed): drop these intents unless the user changed them again meanwhile.
-    snap.intents.forEach((value, id) => { if (pendingIntents.get(id) === value) pendingIntents.delete(id); });
-    if (snap.reset && snap.seq === resetSeq) pendingReset = false;
-
-    applyLocal();
-    refreshAll(null);
-    syncModal();
-    if (!ok) showNotice(SAVE_ERRORS[failure] || DEFAULT_SAVE_ERROR);
-    else if (pendingIntents.size === 0 && !pendingReset) showNotice("");
+    // Retry if the server did not confirm the expected state.
+    if (attempt < MAX_SAVE_ATTEMPTS) {
+      await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+    }
   }
+
+  // Remove only the changes included in this save snapshot.
+  snap.intents.forEach((value, id) => {
+    if (pendingIntents.get(id) === value) {
+      pendingIntents.delete(id);
+    }
+  });
+
+  if (snap.reset && snap.seq === resetSeq) {
+    pendingReset = false;
+  }
+
+  applyLocal();
+  refreshAll(null);
+  syncModal();
+
+  if (!ok) {
+    showNotice(DEFAULT_SAVE_ERROR);
+  } else if (pendingIntents.size === 0 && !pendingReset) {
+    showNotice("");
+  }
+}
 
   function saveState() {
     showNotice("جارٍ حفظ التغييرات…");
